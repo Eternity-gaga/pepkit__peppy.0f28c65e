@@ -38,7 +38,7 @@ class TableParser:
         """
         Return the list of extensions supported by the parser
         """
-        return self._exts
+        return [self._exts[0]] if self._exts else []
 
     @property
     def table(self) -> pd.DataFrame:
