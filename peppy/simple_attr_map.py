@@ -35,7 +35,8 @@ class SimpleAttMap(MutableMapping):
         return key in list(self.keys())
 
     def __delattr__(self, key):
-        del self[key]
+        if not key.startswith('_'):
+            del self[key]
 
     def __setattr__(self, item, value):
         self._mapped_attr[item] = value
