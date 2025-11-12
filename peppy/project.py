@@ -1417,15 +1417,14 @@ class Project(MutableMapping):
         :raise ValueError: if there's no sample with the specified name defined
         :return peppy.Sample: The requested Sample object
         """
-        samples = self.get_samples([sample_name])
-        if len(samples) > 1:
+        matching_samples = [s for s in self.samples if s[self.st_index] == sample_name]
+        if not matching_samples:
+            raise ValueError(f"No sample found with name '{sample_name}'")
+        if len(matching_samples) > 1:
             _LOGGER.warning(
-                f"{len(samples)} samples matched the name: {sample_name}. Returning the first one."
+                f"Multiple samples found with name '{sample_name}'. Returning first match."
             )
-        try:
-            return samples[0]
-        except IndexError:
-            raise ValueError(f"Project has no sample named {sample_name}.")
+        return matching_samples[0]
 
     def get_samples(self, sample_names):
         """
