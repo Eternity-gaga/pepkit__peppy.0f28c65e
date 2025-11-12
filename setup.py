@@ -20,12 +20,6 @@ extra = {"install_requires": DEPENDENCIES}
 
 # Additional files to include with package
 def get_static(name, condition=None):
-    static = [
-        os.path.join(name, f)
-        for f in os.listdir(
-            os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
-        )
-    ]
     if condition is None:
         return static
     else:
