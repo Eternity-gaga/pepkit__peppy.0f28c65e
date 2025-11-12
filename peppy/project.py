@@ -1371,7 +1371,6 @@ class Project(MutableMapping):
         :raise InvalidConfigFileException: in case of invalid PEP version
         :return str: PEP version string
         """
-        req_version_str = ".".join(REQUIRED_VERSION)
         # if no config file was passed (init with sample table csv)
         # then just auto-assign the required version
         if CONFIG_KEY not in self:
