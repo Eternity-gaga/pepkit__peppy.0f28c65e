@@ -228,7 +228,7 @@ class Project(MutableMapping):
         temp_obj = cls()
         return temp_obj._from_dict(pep_dictionary)
 
-    def _from_dict(self, pep_dictionary) -> "Project":
+    def _from_dict(self, pep_dictionary) ->'Project':
         """
         Initiate a peppy project instance from a dictionary representation of an already processed PEP.
 
@@ -238,32 +238,33 @@ class Project(MutableMapping):
                                                                              _samples: list | dict,
                                                                              _subsamples: list[list | dict]}
         """
-        self[SAMPLE_DF_KEY] = pd.DataFrame(pep_dictionary[SAMPLE_RAW_DICT_KEY]).replace(
-            np.nan, ""
+        if not isinstance(pep_dictionary, dict):
+            raise TypeError("pep_dictionary must be a dictionary")
+    
+        # Store the config
+        if CONFIG_KEY in pep_dictionary:
+            self[CONFIG_KEY] = pep_dictionary[CONFIG_KEY]
+            self[ORIGINAL_CONFIG_KEY] = deepcopy(pep_dictionary[CONFIG_KEY])
+    
+        # Process samples
+        if SAMPLE_RAW_DICT_KEY in pep_dictionary:
+            samples_df = pd.DataFrame.from_dict(pep_dictionary[SAMPLE_RAW_DICT_KEY])
+            samples_df = samples_df.replace(np.nan, "")
+        else:
+            samples_df = pd.DataFrame()
+    
+        # Process subsamples if they exist
+        subsamples_df = None
+        if SUBSAMPLE_RAW_LIST_KEY in pep_dictionary and pep_dictionary[SUBSAMPLE_RAW_LIST_KEY] is not None:
+            subsamples_df = [pd.DataFrame.from_dict(d) for d in pep_dictionary[SUBSAMPLE_RAW_LIST_KEY]]
+            subsamples_df = [df.replace(np.nan, "") for df in subsamples_df]
+    
+        # Initialize project from pandas
+        return self.from_pandas(
+            samples_df=samples_df,
+            sub_samples_df=subsamples_df,
+            config=self[CONFIG_KEY] if CONFIG_KEY in self else None
         )
-        self[CONFIG_KEY] = pep_dictionary[CONFIG_KEY]
-        self[ORIGINAL_CONFIG_KEY] = deepcopy(self[CONFIG_KEY])
-
-        if SUBSAMPLE_RAW_LIST_KEY in pep_dictionary:
-            if pep_dictionary[SUBSAMPLE_RAW_LIST_KEY]:
-                self[SUBSAMPLE_DF_KEY] = [
-                    pd.DataFrame(sub_a).replace(np.nan, "")
-                    for sub_a in pep_dictionary[SUBSAMPLE_RAW_LIST_KEY]
-                ]
-        if NAME_KEY in self[CONFIG_KEY]:
-            self.name = self[CONFIG_KEY][NAME_KEY]
-
-        if DESC_KEY in self[CONFIG_KEY]:
-            self.description = self[CONFIG_KEY][DESC_KEY]
-
-        self._set_indexes(self[CONFIG_KEY])
-
-        self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
-        self._sample_table = self._get_table_from_samples(
-            index=self.st_index, initial=True
-        )
-
-        return self
 
     @classmethod
     def from_pep_config(
