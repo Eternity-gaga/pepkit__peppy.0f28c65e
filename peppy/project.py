@@ -924,9 +924,6 @@ class Project(MutableMapping):
                 if attr not in sample:
                     _LOGGER.debug(f"sample lacks '{attr}' attribute")
                     continue
-                elif attr in sample._derived_cols_done:
-                    _LOGGER.debug(f"'{attr}' has been derived")
-                    continue
                 _LOGGER.debug(
                     f"Deriving '{attr}' attribute for '{sample[self.st_index]}'"
                 )
@@ -942,6 +939,9 @@ class Project(MutableMapping):
                     _LOGGER.debug(
                         f"Not setting null/empty value for data source '{attr}': {type(derived_attr)}"
                     )
+                if attr in sample._derived_cols_done:
+                    _LOGGER.debug(f"'{attr}' has been derived")
+                    continue
                 sample._derived_cols_done.append(attr)
 
     def activate_amendments(self, amendments):
