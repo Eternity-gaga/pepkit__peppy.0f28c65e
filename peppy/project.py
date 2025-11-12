@@ -912,7 +912,6 @@ class Project(MutableMapping):
             return
         da = self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
         ds = self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_SOURCES_KEY]
-        derivations = attrs or (da if isinstance(da, list) else [da])
         _LOGGER.debug("Derivations to be done: {}".format(derivations))
         for sample in track(
             self.samples,
@@ -930,9 +929,6 @@ class Project(MutableMapping):
                 _LOGGER.debug(
                     f"Deriving '{attr}' attribute for '{sample[self.st_index]}'"
                 )
-
-                # Set {atr}_key, so the original source can also be retrieved
-                sample[ATTR_KEY_PREFIX + attr] = sample[attr]
 
                 derived_attr = sample.derive_attribute(ds, attr)
                 if derived_attr:
