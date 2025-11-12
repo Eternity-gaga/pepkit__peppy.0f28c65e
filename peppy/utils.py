@@ -123,10 +123,6 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
     return x
 
 
@@ -140,16 +136,6 @@ def load_yaml(filepath):
     """
     if is_url(filepath):
         _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
     else:
         with open(os.path.abspath(filepath), "r") as f:
             data = yaml.safe_load(f)
