@@ -27,7 +27,9 @@ _LOGGER = getLogger(PKG_NAME)
 
 
 class SafeDict(dict):
+
     def __missing__(self, key):
+        """Return the missing key wrapped in curly braces to preserve the placeholder"""
         return "{" + key + "}"
 
 
@@ -256,11 +258,10 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            return outputs if len(outputs) > 0 else outputs[0]
 
         if not data_sources:
             return None
@@ -333,7 +334,7 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        return len(self.to_dict()) + 1
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
@@ -379,7 +380,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return k == PRJ_REF or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
