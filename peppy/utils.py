@@ -113,7 +113,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
