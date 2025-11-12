@@ -1025,9 +1025,6 @@ class Project(MutableMapping):
         samples_keep = [
             s for s in self.samples if s[self.sample_name_colname] not in sample_names
         ]
-        if len(self._samples) != len(samples_keep):
-            self._samples = samples_keep
-            self[SAMPLE_EDIT_FLAG_KEY] = True
 
     def infer_name(self):
         """
