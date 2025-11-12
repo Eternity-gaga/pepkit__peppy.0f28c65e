@@ -350,19 +350,14 @@ class Project(MutableMapping):
 
         return p_dict
 
-    def create_samples(self, modify: bool = False):
+    def create_samples(self, modify: bool=False):
         """
         Populate Project with Sample objects
         """
-        self._samples: List[Sample] = self.load_samples()
-        if self.samples is None:
-            _LOGGER.debug("No samples found in the project.")
-
+        self._samples = self.load_samples()
         if modify:
             self.modify_samples()
-        else:
-            self._assert_samples_have_names()
-            self._auto_merge_duplicated_names()
+        self[SAMPLE_EDIT_FLAG_KEY] = False
 
     def _reinit(self):
         """
