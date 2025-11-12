@@ -1174,7 +1174,7 @@ class Project(MutableMapping):
 
         :return str: path to the config file
         """
-        return self[CONFIG_FILE_KEY]
+        return self.get(CONFIG_FILE_KEY)
 
     @property
     def samples(self):
