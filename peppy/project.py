@@ -907,42 +907,59 @@ class Project(MutableMapping):
     def attr_derive(self, attrs=None):
         """
         Set derived attributes for all Samples tied to this Project instance
+
+        :param Iterable[str] attrs: optional list of specific attributes to derive.
+            If None, all derived attributes will be processed.
         """
         if not self._modifier_exists(DERIVED_KEY):
             return
-        da = self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
-        ds = self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_SOURCES_KEY]
-        derivations = attrs or (da if isinstance(da, list) else [da])
-        _LOGGER.debug("Derivations to be done: {}".format(derivations))
+
+        derived = self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY]
+        if DERIVED_ATTRS_KEY not in derived or not derived[DERIVED_ATTRS_KEY]:
+            _LOGGER.debug("No derived attributes found")
+            return
+
+        to_process = {}
+        for attr, sources in derived[DERIVED_ATTRS_KEY].items():
+            if attrs is None or attr in attrs:
+                to_process[attr] = sources
+
+        if not to_process:
+            _LOGGER.debug("No matching derived attributes to process")
+            return
+
+        _LOGGER.debug(f"Deriving attributes: {list(to_process.keys())}")
+
         for sample in track(
             self.samples,
             description="Deriving sample attributes",
             disable=not (self.is_sample_table_large and self.progressbar),
             console=Console(file=sys.stderr),
         ):
-            for attr in derivations:
-                if attr not in sample:
-                    _LOGGER.debug(f"sample lacks '{attr}' attribute")
-                    continue
-                elif attr in sample._derived_cols_done:
-                    _LOGGER.debug(f"'{attr}' has been derived")
-                    continue
-                _LOGGER.debug(
-                    f"Deriving '{attr}' attribute for '{sample[self.st_index]}'"
-                )
+            for attr, sources in to_process.items():
+                try:
+                    # Get source values from sample attributes
+                    source_values = []
+                    for source in sources:
+                        if source.startswith(ATTR_KEY_PREFIX):
+                            source_attr = source[len(ATTR_KEY_PREFIX):]
+                            source_values.append(str(sample[source_attr]))
+                        else:
+                            source_values.append(source)
 
-                # Set {atr}_key, so the original source can also be retrieved
-                sample[ATTR_KEY_PREFIX + attr] = sample[attr]
+                    # Join source values with empty string as separator
+                    derived_value = "".join(source_values)
+                    sample[attr] = derived_value
+                    _LOGGER.debug(f"Set derived attribute '{attr}' to '{derived_value}'")
 
-                derived_attr = sample.derive_attribute(ds, attr)
-                if derived_attr:
-                    _LOGGER.debug("Setting '{}' to '{}'".format(attr, derived_attr))
-                    sample[attr] = derived_attr
-                else:
-                    _LOGGER.debug(
-                        f"Not setting null/empty value for data source '{attr}': {type(derived_attr)}"
+                except KeyError as e:
+                    _LOGGER.warning(
+                        f"Could not derive attribute '{attr}': missing source attribute {e}"
                     )
-                sample._derived_cols_done.append(attr)
+                except Exception as e:
+                    _LOGGER.warning(
+                        f"Could not derive attribute '{attr}': {str(e)}"
+                    )
 
     def activate_amendments(self, amendments):
         """
