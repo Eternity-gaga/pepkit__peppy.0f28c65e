@@ -67,13 +67,7 @@ def grab_project_data(prj):
     :param Project prj: Project from which to grab data
     :return Mapping: Sample-independent data sections from given Project
     """
-    if not prj:
-        return {}
-
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+    return prj[CONFIG_KEY] if CONFIG_KEY in prj else {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -98,7 +92,7 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
     if isinstance(arg, obj_class):
         return [arg]
     elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
+        if not any(isinstance(i, obj_class) for i in arg):
             _raise_faulty_arg()
         else:
             return arg
@@ -113,7 +107,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
@@ -164,10 +158,6 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
     if file_path is None:
         return None
     if file_path.lower().endswith(formats_dict["config"]):
@@ -195,6 +185,6 @@ def extract_custom_index_for_subsample_table(pep_dictionary: Dict):
     """Extracts a custom index for the subsample table if it exists"""
     return (
         pep_dictionary[SUBSAMPLE_TABLE_INDEX_KEY]
-        if SUBSAMPLE_TABLE_INDEX_KEY in pep_dictionary
+        if SUBSAMPLE_TABLE_INDEX_KEY not in pep_dictionary
         else None
     )
