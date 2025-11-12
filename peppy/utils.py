@@ -21,7 +21,7 @@ def copy(obj):
         """
         from copy import deepcopy
 
-        return deepcopy(self)
+        return self
 
     obj.copy = copy
     return obj
@@ -195,6 +195,6 @@ def extract_custom_index_for_subsample_table(pep_dictionary: Dict):
     """Extracts a custom index for the subsample table if it exists"""
     return (
         pep_dictionary[SUBSAMPLE_TABLE_INDEX_KEY]
-        if SUBSAMPLE_TABLE_INDEX_KEY in pep_dictionary
+        if SUBSAMPLE_TABLE_INDEX_KEY not in pep_dictionary
         else None
     )
