@@ -1445,8 +1445,21 @@ class Project(MutableMapping):
         self[CONFIG_KEY][DESC_KEY] = str(value)
 
     @property
+    @property
     def name(self):
-        return self.infer_name()
+        """
+        Get the project name.
+
+        First checks for explicitly set name, falls back to inferring from config file path.
+
+        :return str: project name if available, else None
+        """
+        if CONFIG_KEY in self and NAME_KEY in self[CONFIG_KEY]:
+            return self[CONFIG_KEY][NAME_KEY]
+        try:
+            return self.infer_name()
+        except (NotImplementedError, InvalidConfigFileException):
+            return None
 
     @name.setter
     def name(self, value):
