@@ -127,7 +127,7 @@ class XLSXTableParser(TableParser):
         return self.table
 
 
-def select_parser(path: str) -> TableParser:
+def select_parser(path: str) ->TableParser:
     """
     Select a parser based on the file extension
 
@@ -135,14 +135,17 @@ def select_parser(path: str) -> TableParser:
     :return SampleTableParser: the selected parser
     :raises InvalidSampleTableFileException: if no parser is found for the extension
     """
-    parsers_by_ext = parser_by_ext()
-    ext = os.path.splitext(path)[1].split(".")[-1]
-    if ext in parsers_by_ext:
-        return parsers_by_ext[ext]
-    raise InvalidSampleTableFileException(
-        f"No parser found for extension: {ext}. "
-        f"Supported sample table extensions: {list(parsers_by_ext.keys())}",
-    )
+    """TODO: Implement this function"""
+    _, ext = os.path.splitext(path)
+    ext = ext.lstrip('.')  # Remove the leading dot from extension
+    parsers = parser_by_ext()
+    
+    if ext not in parsers:
+        raise InvalidSampleTableFileException(
+            f"No parser found for file extension: {ext}"
+        )
+    
+    return parsers[ext](path)
 
 
 def parser_by_ext() -> Dict[str, TableParser]:
