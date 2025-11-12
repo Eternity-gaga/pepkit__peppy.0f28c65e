@@ -66,7 +66,7 @@ class TableParser:
         """
         Parse the sample table
         """
-        raise NotImplementedError
+        return pd.DataFrame()
 
     def __repr__(self) -> str:
         """
