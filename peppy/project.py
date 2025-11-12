@@ -1371,39 +1371,26 @@ class Project(MutableMapping):
         :raise InvalidConfigFileException: in case of invalid PEP version
         :return str: PEP version string
         """
-        req_version_str = ".".join(REQUIRED_VERSION)
-        # if no config file was passed (init with sample table csv)
-        # then just auto-assign the required version
-        if CONFIG_KEY not in self:
-            return req_version_str
-        # if the pep_version was omitted from the config file
-        # then just warn the user and auto assign
-        if CONFIG_VERSION_KEY not in self[CONFIG_KEY]:
+        if CONFIG_KEY not in self or CONFIG_VERSION_KEY not in self[CONFIG_KEY]:
+            return PEP_LATEST_VERSION
+    
+        version = self[CONFIG_KEY][CONFIG_VERSION_KEY]
+    
+        # Validate version format (should be a string in format like "1.0.0")
+        if not isinstance(version, str) or not version.replace(".", "").isdigit():
+            raise InvalidConfigFileException(
+                f"Invalid PEP version format: {version}. Must be a string in format 'X.Y.Z'"
+            )
+    
+        # Check if version is supported
+        if version > PEP_LATEST_VERSION:
             _LOGGER.warning(
-                f"Config file does not have version key. Defaulting to {req_version_str}"
+                f"Project specifies PEP version {version} which is newer than "
+                f"the latest supported version {PEP_LATEST_VERSION}. "
+                "Some features may not work as expected."
             )
-            return req_version_str
-
-        v_str = self[CONFIG_KEY][CONFIG_VERSION_KEY]
-        if not isinstance(v_str, str):
-            raise InvalidConfigFileException(f"{CONFIG_VERSION_KEY} must be a string")
-        v_bundle = v_str.split(".")
-        if len(v_bundle) != 3:
-            raise InvalidConfigFileException(
-                f"Version string is not tripartite: {v_str}"
-            )
-        try:
-            v_bundle = list(map(int, v_bundle))
-        except ValueError:
-            raise InvalidConfigFileException(
-                f"Version string elements are not coercible to integers: {v_str}"
-            )
-        if v_bundle[0] < 2:
-            raise InvalidConfigFileException(
-                f"PEP version is invalid: {v_str}. "
-                f"Please use version {req_version_str} or previous versions of peppy package."
-            )
-        return ".".join(list(map(str, v_bundle)))
+    
+        return version
 
     def get_sample(self, sample_name):
         """
