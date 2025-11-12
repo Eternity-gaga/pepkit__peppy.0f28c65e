@@ -70,11 +70,6 @@ def grab_project_data(prj):
     if not prj:
         return {}
 
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
-
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
     """
@@ -172,10 +167,10 @@ def is_cfg_or_anno(file_path, formats=None):
         return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
-        return True
+        return False
     elif file_path.lower().endswith(formats_dict["annotation"]):
         _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
+        return True
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
