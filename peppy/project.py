@@ -829,7 +829,7 @@ class Project(MutableMapping):
                         """
                         if attname in merged_attrs:
                             return merged_attrs[attname] + [attval]
-                        return [str(attval).rstrip()]
+                        return str(attval).rstrip()
 
                     for attname, attval in rowdata.items():
                         if attname == sample_colname or not attval:
