@@ -309,14 +309,8 @@ class Project(MutableMapping):
         pd_df = pd.DataFrame.from_dict(prj_dict)
         return cls.from_pandas(pd_df)
 
-    def to_dict(
-        self,
-        # expand: bool = False, # expand was used to expand paths. This functionality was removed, because of attmapp
-        extended: bool = False,
-        orient: Literal[
-            "dict", "list", "series", "split", "tight", "records", "index"
-        ] = "dict",
-    ) -> dict:
+    def to_dict(self, extended: bool=False, orient: Literal['dict', 'list',
+        'series', 'split', 'tight', 'records', 'index']='dict') ->dict:
         """
         Convert the Project object to a dictionary.
 
@@ -325,30 +319,38 @@ class Project(MutableMapping):
         :return dict: a dictionary representation of the Project object
         """
         if extended:
-            if self[SUBSAMPLE_DF_KEY] is not None:
-                sub_df = [
-                    sub_a.to_dict(orient=orient) for sub_a in self[SUBSAMPLE_DF_KEY]
-                ]
-            else:
-                sub_df = None
-
-            if not self.get(ORIGINAL_CONFIG_KEY):
-                self[ORIGINAL_CONFIG_KEY] = self[CONFIG_KEY]
-            try:
-                self[ORIGINAL_CONFIG_KEY][NAME_KEY] = self.name
-            except NotImplementedError:
-                self[ORIGINAL_CONFIG_KEY][NAME_KEY] = "unnamed"
-            self[ORIGINAL_CONFIG_KEY][DESC_KEY] = self.description
-            p_dict = {
-                SAMPLE_RAW_DICT_KEY: self[SAMPLE_DF_KEY].to_dict(orient=orient),
-                CONFIG_KEY: dict(self[ORIGINAL_CONFIG_KEY]),
-                SUBSAMPLE_RAW_LIST_KEY: sub_df,
+            result = {
+                CONFIG_KEY: self[CONFIG_KEY],
+                SAMPLE_RAW_DICT_KEY: self.sample_table.to_dict(orient='records'),
             }
+            if self[SUBSAMPLE_DF_KEY] is not None:
+                result[SUBSAMPLE_RAW_LIST_KEY] = [
+                    df.to_dict(orient='records') for df in make_list(self[SUBSAMPLE_DF_KEY])
+                ]
+            return result
+    
+        if not self.samples:
+            return {}
+    
+        sample_dicts = [s.to_dict() for s in self.samples]
+        df = pd.DataFrame.from_dict(sample_dicts)
+    
+        if orient == 'dict':
+            return df.to_dict(orient='dict')
+        elif orient == 'list':
+            return df.to_dict(orient='list')
+        elif orient == 'series':
+            return df.to_dict(orient='series')
+        elif orient == 'split':
+            return df.to_dict(orient='split')
+        elif orient == 'tight':
+            return df.to_dict(orient='tight')
+        elif orient == 'records':
+            return df.to_dict(orient='records')
+        elif orient == 'index':
+            return df.to_dict(orient='index')
         else:
-            p_dict = self.config.copy()
-            p_dict["_samples"] = [s.to_dict() for s in self.samples]
-
-        return p_dict
+            return df.to_dict(orient='dict')
 
     def create_samples(self, modify: bool = False):
         """
