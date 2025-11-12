@@ -372,7 +372,7 @@ class Project(MutableMapping):
             cfg_path = getattr(self, "config_file")
         else:
             cfg_path = None
-        obj_attributes = self.__dict__.copy().keys()
+        obj_attributes = list(self.__dict__.keys())
         for attr in obj_attributes:
             delattr(self, attr)
         self.__init__(cfg=cfg_path)
