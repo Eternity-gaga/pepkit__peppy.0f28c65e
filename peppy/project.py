@@ -959,26 +959,34 @@ class Project(MutableMapping):
         :raise NotImplementedError: if this call is made on a project not
             created from a config file
         """
-        amendments = [amendments] if isinstance(amendments, str) else amendments
         if amendments is None:
-            raise TypeError(
-                "The amendment argument can not be null. To deactivate an "
-                "amendment use the deactivate_amendments method."
-            )
+            raise TypeError("Amendments argument cannot be None")
         if not self[CONFIG_FILE_KEY]:
             raise NotImplementedError(
-                "amendment activation isn't supported on a project not "
-                "created from a config file"
+                "amendments activation isn't supported on a project that "
+                "lacks a config file."
             )
-        prev = [(k, v) for k, v in self.items() if not k.startswith("_")]
-        conf_file = self[CONFIG_FILE_KEY]
-        self.__init__(cfg=conf_file, amendments=amendments)
-        for k, v in prev:
-            if k.startswith("_"):
-                continue
-            if k not in self or (self.is_null(k) and v is not None):
-                _LOGGER.debug("Restoring {}: {}".format(k, v))
-                self[k] = v
+    
+        amendments = [amendments] if isinstance(amendments, str) else amendments
+    
+        c = self[CONFIG_KEY]
+        if (
+            PROJ_MODS_KEY not in c
+            or AMENDMENTS_KEY not in c[PROJ_MODS_KEY]
+            or c[PROJ_MODS_KEY][AMENDMENTS_KEY] is None
+        ):
+            raise MissingAmendmentError(amendments[0])
+    
+        for amendment in amendments:
+            try:
+                amends = c[PROJ_MODS_KEY][AMENDMENTS_KEY][amendment]
+            except KeyError:
+                raise MissingAmendmentError(amendment, c[PROJ_MODS_KEY][AMENDMENTS_KEY])
+        
+            _LOGGER.debug(f"Updating with amendment '{amendment}': {amends}")
+            self[CONFIG_KEY].update(**amends)
+            _LOGGER.info(f"Activated amendment: {amendment}")
+    
         self[ACTIVE_AMENDMENTS_KEY] = amendments
         return self
 
