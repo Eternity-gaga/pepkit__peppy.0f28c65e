@@ -649,14 +649,11 @@ class Project(MutableMapping):
 
         :raise InvalidSampleTableFileException: if names are not specified
         """
-        with suppress(KeyError):
-            # before merging, which requires sample_name attribute to map
-            # sample_table rows to subsample_table rows,
-            # perform only sample_name attr derivation
-            if (
-                SAMPLE_NAME_ATTR
-                in self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
-            ):
+        if (
+            SAMPLE_NAME_ATTR
+            in self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
+        ):
+            with suppress(KeyError):
                 self.attr_derive(attrs=[SAMPLE_NAME_ATTR])
 
         for sample in self.samples:
