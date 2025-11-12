@@ -371,7 +371,14 @@ class Sample(SimpleAttMap):
         return head + "\n" + attrs
 
     def __repr__(self):
-        return str(self)
+        """Return an unambiguous string representation of the Sample object."""
+        class_name = self.__class__.__name__
+        try:
+            name = f"'{self.sample_name}'"
+        except (KeyError, AttributeError):
+            name = ""
+        data_repr = dict.__repr__(self)
+        return f"{class_name}({name}, {data_repr})"
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
