@@ -151,14 +151,7 @@ class Sample(SimpleAttMap):
         if path:
             path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
+                pass
             else:
                 _LOGGER.warning(
                     "Could not write sample data to: {}. "
