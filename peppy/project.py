@@ -544,9 +544,9 @@ class Project(MutableMapping):
         """
         if self._modifier_exists():
             # check for unrecognizable modification keys
-            mod_diff = set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys()) - set(
+            mod_diff = set(
                 SAMPLE_MODIFIERS
-            )
+            ) - set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys())
             if len(mod_diff) > 0:
                 _LOGGER.warning(
                     f"Config '{SAMPLE_MODS_KEY}' section contains unrecognized "
