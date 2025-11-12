@@ -46,7 +46,10 @@ class SimpleAttMap(MutableMapping):
         except KeyError:
             raise AttributeError(f"Attribute not found: {item}")
 
-    def __eq__(self, other: "SimpleAttMap"):
+    def __eq__(self, other: 'SimpleAttMap'):
+        """TODO: Implement this function"""
+        if not isinstance(other, SimpleAttMap):
+            return False
         return self._mapped_attr == other._mapped_attr
 
     @property
