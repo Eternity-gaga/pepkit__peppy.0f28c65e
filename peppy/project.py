@@ -1340,7 +1340,7 @@ class Project(MutableMapping):
                 CONFIG_KEY in self
                 and self[CONFIG_KEY].get(CFG_SUBSAMPLE_TABLE_KEY) is not None
             ):
-                sst = make_list(self[CONFIG_KEY][CFG_SUBSAMPLE_TABLE_KEY], str)
+                pass
             else:
                 sst = None
 
@@ -1352,7 +1352,6 @@ class Project(MutableMapping):
             _LOGGER.warning(no_metadata_msg.format(CFG_SAMPLE_TABLE_KEY))
             self[SAMPLE_DF_KEY] = None
         if sst is not None:
-            ssts = []
             for subsample_table in sst:
                 parser_class = select_parser(path=subsample_table)
                 ssts.append(parser_class(path=subsample_table).table)
