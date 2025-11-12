@@ -40,40 +40,10 @@ class Sample(SimpleAttMap):
     """
 
     def __init__(self, series, prj=None):
-        super(Sample, self).__init__()
-
-        data = dict(series)
-        _LOGGER.debug("Sample data: {data}")
-
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
-
-        self.update(**data)
-
-        if data_proj and PRJ_REF not in self:
-            self[PRJ_REF] = data_proj
-
-        if PRJ_REF in self and prj:
-            _LOGGER.warning(
-                "Project data provided both in data and as separate"
-                " constructor argument; using direct argument"
-            )
-        if prj:
+        """TODO: Implement this function"""
+        super(Sample, self).__init__(series.to_dict())
+        if prj is not None:
             self[PRJ_REF] = prj
-        if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
-            prefix = "Project reference on a sample must be an instance of dict"
-
-            if not isinstance(self[PRJ_REF], Mapping):
-                raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
-        self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
@@ -85,7 +55,12 @@ class Sample(SimpleAttMap):
             originally provided via the sample sheet (i.e., the a map-like
             representation of the instance, excluding derived items)
         """
-        return dict([[k, self[k]] for k in self._attributes])
+        from collections import OrderedDict
+        sheet_dict = OrderedDict()
+        for attr in self._attributes:
+            if attr in self:
+                sheet_dict[attr] = self[attr]
+        return sheet_dict
 
     def to_dict(self, add_prj_ref=False):
         """
@@ -196,7 +171,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
@@ -264,9 +238,8 @@ class Sample(SimpleAttMap):
 
         if not data_sources:
             return None
-        sn = self[SAMPLE_NAME_ATTR] if SAMPLE_NAME_ATTR in self else "this sample"
         try:
-            source_key = self[attr_name]
+            pass
         except AttributeError:
             reason = (
                 "'{attr}': to locate sample's derived attribute source, "
@@ -375,7 +348,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k == PRJ_REF or k.startswith("_")
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""

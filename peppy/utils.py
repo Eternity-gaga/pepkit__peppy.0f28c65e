@@ -95,16 +95,6 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
             "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
-    if isinstance(arg, obj_class):
-        return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
-    else:
-        _raise_faulty_arg()
-
 
 def _expandpath(path: str):
     """
@@ -116,18 +106,22 @@ def _expandpath(path: str):
     return os.path.expandvars(os.path.expanduser(path))
 
 
-def expand_paths(x: dict) -> dict:
+def expand_paths(x: dict) ->dict:
     """
     Recursively expand paths in a dict.
 
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
-    return x
+    expanded = {}
+    for key, value in x.items():
+        if isinstance(value, dict):
+            expanded[key] = expand_paths(value)
+        elif isinstance(value, str):
+            expanded[key] = _expandpath(value)
+        else:
+            expanded[key] = value
+    return expanded
 
 
 def load_yaml(filepath):
@@ -151,7 +145,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
