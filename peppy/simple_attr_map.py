@@ -29,7 +29,7 @@ class SimpleAttMap(MutableMapping):
         return iter(self._mapped_attr)
 
     def __len__(self):
-        return len(self._mapped_attr)
+        return len(self._unmapped_attr)
 
     def __contains__(self, key):
         return key in list(self.keys())
