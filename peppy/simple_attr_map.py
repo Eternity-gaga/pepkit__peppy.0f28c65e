@@ -23,6 +23,7 @@ class SimpleAttMap(MutableMapping):
         self._mapped_attr[item] = value
 
     def __getitem__(self, item):
+        """TODO: Implement this function"""
         return self._mapped_attr[item]
 
     def __iter__(self):
