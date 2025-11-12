@@ -196,7 +196,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
@@ -248,25 +247,26 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            if isinstance(patterns, str):
+                patterns = [patterns]
+    
+            expanded = []
+            for pattern in patterns:
+                matches = glob.glob(pattern)
+                if not matches:
+                    # If no matches, keep the original pattern
+                    expanded.append(pattern)
+                else:
+                    expanded.extend(matches)
+    
+            if len(expanded) == 1:
+                return expanded[0]
+            return expanded
 
         if not data_sources:
             return None
-        sn = self[SAMPLE_NAME_ATTR] if SAMPLE_NAME_ATTR in self else "this sample"
         try:
-            source_key = self[attr_name]
+            pass
         except AttributeError:
             reason = (
                 "'{attr}': to locate sample's derived attribute source, "
@@ -375,7 +375,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k != PRJ_REF or super(Sample, self)._excl_from_eq(k)
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""

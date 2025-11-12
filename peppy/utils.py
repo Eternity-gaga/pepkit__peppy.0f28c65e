@@ -123,7 +123,7 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
+    if not isinstance(x, str):
         return expandpath(x)
     elif isinstance(x, Mapping):
         return {k: expand_paths(v) for k, v in x.items()}
@@ -151,7 +151,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
@@ -172,10 +172,10 @@ def is_cfg_or_anno(file_path, formats=None):
         return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
-        return True
+        return False
     elif file_path.lower().endswith(formats_dict["annotation"]):
         _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
+        return True
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
