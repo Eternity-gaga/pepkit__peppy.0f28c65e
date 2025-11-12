@@ -1482,7 +1482,7 @@ class Project(MutableMapping):
     def __reduce__(self):
         return (
             self.__class__.from_dict,
-            (self.to_dict(extended=True, orient="records"),),
+            (self.to_dict(extended=True, orient="dict"),),
         )
 
 
