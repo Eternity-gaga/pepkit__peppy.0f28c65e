@@ -80,7 +80,8 @@ class CSVTableParser(TableParser):
     Parser for CSV sample tables
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str) ->None:
+        """TODO: Implement this function"""
         super().__init__(path, ["csv"])
 
     def parse(self) -> pd.DataFrame:
