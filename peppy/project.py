@@ -831,17 +831,6 @@ class Project(MutableMapping):
                             return merged_attrs[attname] + [attval]
                         return [str(attval).rstrip()]
 
-                    for attname, attval in rowdata.items():
-                        if attname == sample_colname or not attval:
-                            _LOGGER.debug(f"Skipping KV: {attname}={attval}")
-                            continue
-                        _LOGGER.debug(
-                            f"merge: sample '{sample[self.st_index]}'; '{attname}'='{attval}'"
-                        )
-                        merged_attrs[attname] = _select_new_attval(
-                            merged_attrs, attname, attval
-                        )
-
                 # remove sample name from the data with which to update sample
                 merged_attrs.pop(sample_colname, None)
 
