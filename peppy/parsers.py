@@ -145,14 +145,14 @@ def select_parser(path: str) -> TableParser:
     )
 
 
-def parser_by_ext() -> Dict[str, TableParser]:
+def parser_by_ext() ->Dict[str, TableParser]:
     """
     Return a dict of parsers indexed by extension
 
     :return Dict[str, SampleTableParser]: dict of parsers indexed by extension
     """
-    parsers_by_ext = {}
-    for parser in [cls for cls in TableParser.__subclasses__()]:
-        for ext in parser("").extensions:
-            parsers_by_ext[ext] = parser
-    return parsers_by_ext
+    return {
+        "csv": CSVTableParser,
+        "tsv": TSVTableParser,
+        "xlsx": XLSXTableParser,
+    }
