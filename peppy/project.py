@@ -447,14 +447,6 @@ class Project(MutableMapping):
                     ", ".join(config[PROJ_MODS_KEY][CFG_IMPORTS_KEY])
                 )
             )
-            for i in config[PROJ_MODS_KEY][CFG_IMPORTS_KEY]:
-                _LOGGER.debug("Processing external config: {}".format(i))
-                if os.path.exists(i):
-                    self.parse_config_file(cfg_path=i)
-                else:
-                    _LOGGER.warning(
-                        "External Project configuration does not" " exist: {}".format(i)
-                    )
 
         self[CONFIG_KEY].update(**config)
         self[ORIGINAL_CONFIG_KEY] = deepcopy(self[CONFIG_KEY])
@@ -463,25 +455,6 @@ class Project(MutableMapping):
         # Overwrite any config entries with entries in the amendments
         amendments = [amendments] if isinstance(amendments, str) else amendments
         if amendments:
-            for amendment in amendments:
-                c = self[CONFIG_KEY]
-                if (
-                    PROJ_MODS_KEY in c
-                    and AMENDMENTS_KEY in c[PROJ_MODS_KEY]
-                    and c[PROJ_MODS_KEY][AMENDMENTS_KEY] is not None
-                ):
-                    _LOGGER.debug("Adding entries for amendment '{}'".format(amendment))
-                    try:
-                        amends = c[PROJ_MODS_KEY][AMENDMENTS_KEY][amendment]
-                    except KeyError:
-                        raise MissingAmendmentError(
-                            amendment, c[PROJ_MODS_KEY][AMENDMENTS_KEY]
-                        )
-                    _LOGGER.debug("Updating with: {}".format(amends))
-                    self[CONFIG_KEY].update(**amends)
-                    _LOGGER.info("Using amendments: {}".format(amendment))
-                else:
-                    raise MissingAmendmentError(amendment)
             self[ACTIVE_AMENDMENTS_KEY] = amendments
 
         # determine config version and reformat it, if needed
