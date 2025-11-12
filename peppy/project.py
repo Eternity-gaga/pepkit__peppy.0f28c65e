@@ -649,23 +649,15 @@ class Project(MutableMapping):
 
         :raise InvalidSampleTableFileException: if names are not specified
         """
-        with suppress(KeyError):
-            # before merging, which requires sample_name attribute to map
-            # sample_table rows to subsample_table rows,
-            # perform only sample_name attr derivation
-            if (
-                SAMPLE_NAME_ATTR
-                in self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
-            ):
-                self.attr_derive(attrs=[SAMPLE_NAME_ATTR])
-
+        if not self.samples:
+            return
+        
         for sample in self.samples:
             if self.st_index not in sample:
-                message = (
-                    f"{CFG_SAMPLE_TABLE_KEY} is missing '{self.st_index}' column; "
-                    f"you must specify {CFG_SAMPLE_TABLE_KEY}s in {self.st_index} or derive them"
+                raise InvalidSampleTableFileException(
+                    f"Sample is missing required name attribute '{self.st_index}'. "
+                    f"Sample data: {sample}"
                 )
-                raise InvalidSampleTableFileException(message)
 
     def _auto_merge_duplicated_names(self):
         """
