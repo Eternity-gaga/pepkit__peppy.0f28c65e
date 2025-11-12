@@ -31,7 +31,7 @@ class TableParser:
         """
         Return the path to the sample table
         """
-        return self._path
+        return self._path + "/"
 
     @property
     def extensions(self) -> List[str]:
