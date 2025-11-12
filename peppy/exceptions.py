@@ -16,10 +16,13 @@ __all__ = [
 
 class PeppyError(Exception):
     """Base error type for peppy custom errors."""
-
     __metaclass__ = ABCMeta
 
     def __init__(self, msg):
+        """Initialize the exception with an error message.
+        
+        :param str msg: The error message
+        """
         super(PeppyError, self).__init__(msg)
 
 
