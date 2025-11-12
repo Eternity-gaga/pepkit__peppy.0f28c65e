@@ -1091,45 +1091,21 @@ class Project(MutableMapping):
 
     def __str__(self):
         """Representation in interpreter."""
-        if len(self) == 0:
-            return "{}"
-        msg = "Project"
-        if NAME_KEY in self and self[NAME_KEY] is not None:
-            msg += f" '{self[NAME_KEY]}'"
-        if CONFIG_FILE_KEY in self and self[CONFIG_FILE_KEY] is not None:
-            msg += f" ({self[CONFIG_FILE_KEY]})"
-        if DESC_KEY in self and self[DESC_KEY] is not None:
-            msg += f"\n{DESC_KEY}: {self[DESC_KEY]}"
-        try:
-            num_samples = len(self._samples)
-        except (AttributeError, TypeError):
-            _LOGGER.debug("No samples established on project")
-            num_samples = 0
-        if num_samples > 0:
-            msg = f"{msg}\n{num_samples} samples"
-            sample_names = [s[self.st_index] for s in self.samples]
-            repr_names = sample_names[:MAX_PROJECT_SAMPLES_REPR]
-            context = (
-                f" (showing first {MAX_PROJECT_SAMPLES_REPR})"
-                if num_samples > MAX_PROJECT_SAMPLES_REPR
-                else ""
-            )
-            msg = f"{msg}{context}: {', '.join(repr_names)}"
-        else:
-            msg = f"{msg} 0 samples"
-        if CONFIG_KEY not in self:
-            return msg
-        msg = f"{msg}\nSections: {', '.join([s for s in self[CONFIG_KEY].keys()])}"
-        if (
-            PROJ_MODS_KEY in self[CONFIG_KEY]
-            and AMENDMENTS_KEY in self[CONFIG_KEY][PROJ_MODS_KEY]
-        ):
-            msg = f"{msg}\nAmendments: {', '.join(self[CONFIG_KEY][PROJ_MODS_KEY][AMENDMENTS_KEY].keys())}"
-        if self.amendments:
-            msg = (
-                f"{msg}\nActivated amendments: {', '.join(self[ACTIVE_AMENDMENTS_KEY])}"
-            )
-        return msg
+        name = getattr(self, "name", "Unnamed project")
+        sample_count = len(self.samples) if self.samples else 0
+        amendments = f" (amendments: {', '.join(self.amendments)})" if self.amendments else ""
+    
+        sample_names = []
+        if sample_count > 0:
+            sample_names = [s[self.st_index] for s in self.samples[:MAX_PROJECT_SAMPLES_REPR]]
+            sample_preview = ", ".join(sample_names)
+            if sample_count > MAX_PROJECT_SAMPLES_REPR:
+                sample_preview += f", ... (+{sample_count - MAX_PROJECT_SAMPLES_REPR} more)"
+    
+        return (
+            f"{name}{amendments} with {sample_count} samples"
+            f"{': ' + sample_preview if sample_names else ''}"
+        )
 
     @property
     def amendments(self):
