@@ -258,7 +258,7 @@ class Project(MutableMapping):
 
         self._set_indexes(self[CONFIG_KEY])
 
-        self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
+        self.create_samples(modify=False if pep_dictionary[SAMPLE_TABLE_FILE_KEY] else True)
         self._sample_table = self._get_table_from_samples(
             index=self.st_index, initial=True
         )
