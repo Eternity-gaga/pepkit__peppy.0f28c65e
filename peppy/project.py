@@ -490,23 +490,20 @@ class Project(MutableMapping):
         relative_vars = [CFG_SAMPLE_TABLE_KEY, CFG_SUBSAMPLE_TABLE_KEY]
         _make_sections_absolute(self[CONFIG_KEY], relative_vars, cfg_path)
 
-    def _set_indexes(self, config: Mapping) -> None:
+    def _set_indexes(self, config: Mapping) ->None:
         """
         Set sample and subsample indexes if they are different then Default
 
         :param config: project config
         """
-        self.st_index = (
-            config[SAMPLE_TABLE_INDEX_KEY]
-            if SAMPLE_TABLE_INDEX_KEY in config
-            else SAMPLE_NAME_ATTR
-        )
-        self.sst_index = (
-            config[SUBSAMPLE_TABLE_INDEX_KEY]
-            if SUBSAMPLE_TABLE_INDEX_KEY in config
-            else SUBSAMPLE_NAME_ATTR
-        )
-        return None
+        if SAMPLE_TABLE_INDEX_KEY in config:
+            self.st_index = config[SAMPLE_TABLE_INDEX_KEY]
+        if SUBSAMPLE_TABLE_INDEX_KEY in config:
+            self.sst_index = (
+                [config[SUBSAMPLE_TABLE_INDEX_KEY]]
+                if isinstance(config[SUBSAMPLE_TABLE_INDEX_KEY], str)
+                else config[SUBSAMPLE_TABLE_INDEX_KEY]
+            )
 
     def load_samples(self):
         """
