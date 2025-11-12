@@ -543,10 +543,6 @@ class Project(MutableMapping):
         Perform any sample modifications defined in the config.
         """
         if self._modifier_exists():
-            # check for unrecognizable modification keys
-            mod_diff = set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys()) - set(
-                SAMPLE_MODIFIERS
-            )
             if len(mod_diff) > 0:
                 _LOGGER.warning(
                     f"Config '{SAMPLE_MODS_KEY}' section contains unrecognized "
