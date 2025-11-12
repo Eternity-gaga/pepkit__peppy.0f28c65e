@@ -744,7 +744,6 @@ class Project(MutableMapping):
 
     def _get_duplicated_sample_ids(self, sample_names_list: List) -> set:
         duplicated_ids = set()
-        seen = set()
 
         for sample_id in sample_names_list:
             if sample_id in seen:
