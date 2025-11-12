@@ -207,8 +207,6 @@ class Sample(SimpleAttMap):
             attr_lens = [
                 len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
             ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
             if len(set(attr_lens)) != 1:
                 msg = (
                     "All attributes to format the {} ({}) have to be the "
@@ -221,8 +219,7 @@ class Sample(SimpleAttMap):
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
                 for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
+                    pass
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
