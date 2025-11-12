@@ -1336,13 +1336,7 @@ class Project(MutableMapping):
         if self[SUBSAMPLE_TABLES_FILE_KEY] is not None:
             sst = self[SUBSAMPLE_TABLES_FILE_KEY]
         else:
-            if (
-                CONFIG_KEY in self
-                and self[CONFIG_KEY].get(CFG_SUBSAMPLE_TABLE_KEY) is not None
-            ):
-                sst = make_list(self[CONFIG_KEY][CFG_SUBSAMPLE_TABLE_KEY], str)
-            else:
-                sst = None
+            pass
 
         if st is not None:
             parser_class = select_parser(path=st)
@@ -1351,15 +1345,6 @@ class Project(MutableMapping):
         else:
             _LOGGER.warning(no_metadata_msg.format(CFG_SAMPLE_TABLE_KEY))
             self[SAMPLE_DF_KEY] = None
-        if sst is not None:
-            ssts = []
-            for subsample_table in sst:
-                parser_class = select_parser(path=subsample_table)
-                ssts.append(parser_class(path=subsample_table).table)
-            self[SUBSAMPLE_DF_KEY] = ssts
-        else:
-            _LOGGER.debug(no_metadata_msg.format(CFG_SUBSAMPLE_TABLE_KEY))
-            self[SUBSAMPLE_DF_KEY] = None
 
     @property
     def pep_version(self):
