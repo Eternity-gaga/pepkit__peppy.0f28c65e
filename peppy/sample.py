@@ -85,7 +85,12 @@ class Sample(SimpleAttMap):
             originally provided via the sample sheet (i.e., the a map-like
             representation of the instance, excluding derived items)
         """
-        return dict([[k, self[k]] for k in self._attributes])
+        from collections import OrderedDict
+        sheet_dict = OrderedDict()
+        for attr in self._attributes:
+            if attr in self:
+                sheet_dict[attr] = self[attr]
+        return sheet_dict
 
     def to_dict(self, add_prj_ref=False):
         """
@@ -196,7 +201,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
