@@ -759,13 +759,6 @@ class Project(MutableMapping):
         sample_attributes: List[str], duplicated_samples: List[Sample]
     ) -> dict:
         merged_attributes = {}
-        for attr in sample_attributes:
-            attribute_values = []
-            for sample in duplicated_samples:
-                attribute_value_for_sample = sample.get(attr, "")
-                attribute_values.append(attribute_value_for_sample)
-
-            merged_attributes[attr] = list(flatten(attribute_values))
 
         return merged_attributes
 
