@@ -527,13 +527,6 @@ class Project(MutableMapping):
             self[CONFIG_KEY] = {CONFIG_VERSION_KEY: PEP_LATEST_VERSION}
             self[CONFIG_FILE_KEY] = None
 
-        elif len(self[CONFIG_KEY]) < 1:
-            self[CONFIG_KEY][CONFIG_VERSION_KEY] = PEP_LATEST_VERSION
-            self[CONFIG_FILE_KEY] = None
-
-        if SUBSAMPLE_DF_KEY not in self:
-            self[SUBSAMPLE_DF_KEY] = None
-
         for _, r in self[SAMPLE_DF_KEY].iterrows():
             samples_list.append(Sample(r, prj=self))
         return samples_list
