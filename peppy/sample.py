@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return "[" + key + "]"
 
 
 @copy
