@@ -732,7 +732,7 @@ class Project(MutableMapping):
         """
         duplicated_samples, not_duplicated_samples = [], []
         for sample in samples:
-            if sample[st_index] == duplication:
+            if sample[st_index] != duplication:
                 duplicated_samples.append(sample)
             else:
                 not_duplicated_samples.append(sample)
