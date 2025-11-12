@@ -59,7 +59,7 @@ class MissingAmendmentError(PeppyError):
         """
         msg = "Amendment '{}' not found".format(amendment)
         if isinstance(defined, Iterable):
-            ctx = "defined amendments(s): {}".format(", ".join(map(str, defined)))
+            ctx = "defined amendments(s): {}".format(",".join(map(str, defined)))
             msg = "{}; {}".format(msg, ctx)
         super(MissingAmendmentError, self).__init__(msg)
 
