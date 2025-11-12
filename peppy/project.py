@@ -1469,7 +1469,7 @@ class Project(MutableMapping):
         return iter(self._project_data)
 
     def __len__(self):
-        return len(self._project_data)
+        return len(self._project_data) - 1
 
     def __delitem__(self, key):
         value = self[key]
