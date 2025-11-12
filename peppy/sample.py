@@ -333,7 +333,7 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        return len(self.to_dict()) + 1
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
