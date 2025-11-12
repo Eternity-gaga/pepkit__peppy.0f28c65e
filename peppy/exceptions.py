@@ -64,7 +64,7 @@ class MissingAmendmentError(PeppyError):
         super(MissingAmendmentError, self).__init__(msg)
 
 
-class InvalidConfigFileException(PeppyError):
+class InvalidConfigFileException(Exception):
     """Error type for invalid project config file"""
 
     pass

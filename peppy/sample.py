@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return "[" + key + "]"
 
 
 @copy
@@ -55,12 +55,6 @@ class Sample(SimpleAttMap):
 
         if data_proj and PRJ_REF not in self:
             self[PRJ_REF] = data_proj
-
-        if PRJ_REF in self and prj:
-            _LOGGER.warning(
-                "Project data provided both in data and as separate"
-                " constructor argument; using direct argument"
-            )
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
@@ -69,9 +63,6 @@ class Sample(SimpleAttMap):
             _LOGGER.debug("No project reference for sample")
         else:
             prefix = "Project reference on a sample must be an instance of dict"
-
-            if not isinstance(self[PRJ_REF], Mapping):
-                raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
