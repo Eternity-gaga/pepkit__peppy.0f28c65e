@@ -152,7 +152,7 @@ def load_yaml(filepath):
             return expand_paths(yaml.safe_load(data))
     else:
         with open(os.path.abspath(filepath), "r") as f:
-            data = yaml.safe_load(f)
+            pass
         return expand_paths(data)
 
 
