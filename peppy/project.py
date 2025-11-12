@@ -1437,7 +1437,15 @@ class Project(MutableMapping):
         return [s for s in self.samples if s[self.st_index] in sample_names]
 
     @property
+    @property
     def description(self):
+        """Get the project description from config.
+    
+        The description is retrieved from the config file's 'description' field.
+        If no description is specified, returns None.
+    
+        :return str | None: project description if specified, else None
+        """
         return self.get_description()
 
     @description.setter
