@@ -1309,7 +1309,7 @@ class Project(MutableMapping):
 
     @property
     def is_sample_table_large(self):
-        return getattr(self, SAMPLE_DF_LARGE, False)
+        return getattr(self, SAMPLE_DF_LARGE)
 
     def _read_sample_data(self):
         """
