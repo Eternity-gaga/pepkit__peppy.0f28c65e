@@ -202,17 +202,62 @@ class Project(MutableMapping):
         return tmp_obj
 
     @classmethod
-    def from_pephub(cls, registry_path: str) -> "Project":
+    def from_pephub(cls, registry_path: str) ->'Project':
         """
         Init project from pephubclient.
 
         :param registry_path: PEPhub registry path
         :return: peppy Project
         """
-        from pephubclient import PEPHubClient
-
-        phc = PEPHubClient()
-        return phc.load_project(project_registry_path=registry_path)
+        try:
+            from pephubclient import PEPHubClient
+        except ImportError:
+            raise ImportError(
+                "pephubclient package is required to use from_pephub(). "
+                "Please install it with: pip install pephubclient"
+            )
+    
+        # Initialize PEPHubClient and get the project
+        client = PEPHubClient()
+        project_dict = client.get_project(registry_path)
+    
+        # Create a temporary Project instance
+        tmp_obj = cls()
+    
+        # Process the project data
+        if "sample_table" in project_dict:
+            samples_df = pd.DataFrame(project_dict["sample_table"]).replace(np.nan, "")
+            tmp_obj[SAMPLE_DF_KEY] = samples_df
+            tmp_obj[SAMPLE_DF_LARGE] = samples_df.shape[0] > 1000
+    
+        if "subsample_tables" in project_dict and project_dict["subsample_tables"]:
+            subsample_dfs = [
+                pd.DataFrame(table).replace(np.nan, "")
+                for table in project_dict["subsample_tables"]
+            ]
+            tmp_obj[SUBSAMPLE_DF_KEY] = subsample_dfs
+    
+        # Set the config
+        config = project_dict.get("config", {CONFIG_VERSION_KEY: PEP_LATEST_VERSION})
+        tmp_obj[CONFIG_KEY] = config
+        tmp_obj[ORIGINAL_CONFIG_KEY] = deepcopy(config)
+    
+        # Set name and description if available
+        if "name" in project_dict:
+            tmp_obj.name = project_dict["name"]
+        if "description" in project_dict:
+            tmp_obj.description = project_dict["description"]
+    
+        # Set indexes from config if available
+        tmp_obj._set_indexes(config)
+    
+        # Create samples
+        tmp_obj.create_samples(modify=False if tmp_obj[SAMPLE_TABLE_FILE_KEY] else True)
+        tmp_obj._sample_table = tmp_obj._get_table_from_samples(
+            index=tmp_obj.st_index, initial=True
+        )
+    
+        return tmp_obj
 
     @classmethod
     def from_dict(cls, pep_dictionary: dict):
