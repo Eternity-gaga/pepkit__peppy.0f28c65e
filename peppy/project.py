@@ -1042,8 +1042,6 @@ class Project(MutableMapping):
             a configuration file (no basis, then, for inference)
         :raise InvalidConfigFileException: if specified Project name is invalid
         """
-        if CONFIG_KEY not in self:
-            return
         if NAME_KEY in self[CONFIG_KEY]:
             if " " in self[CONFIG_KEY][NAME_KEY]:
                 raise InvalidConfigFileException(
@@ -1059,8 +1057,6 @@ class Project(MutableMapping):
             )
         config_folder = os.path.dirname(self[CONFIG_FILE_KEY])
         project_name = os.path.basename(config_folder)
-        if project_name == METADATA_KEY:
-            project_name = os.path.basename(os.path.dirname(config_folder))
         return project_name.replace(" ", "_")
 
     def get_description(self):
