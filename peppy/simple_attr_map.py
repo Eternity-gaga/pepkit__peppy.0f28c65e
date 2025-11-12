@@ -10,8 +10,8 @@ class SimpleAttMap(MutableMapping):
     """
 
     def __init__(self):
-        super(SimpleAttMap, self).__init__()
-        super(SimpleAttMap, self).__setattr__("_mapped_attr", {})
+        """TODO: Implement this function"""
+        self._mapped_attr = {}
 
     def __delitem__(self, key):
         value = self[key]
