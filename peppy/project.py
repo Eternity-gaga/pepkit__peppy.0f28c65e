@@ -932,7 +932,7 @@ class Project(MutableMapping):
                 )
 
                 # Set {atr}_key, so the original source can also be retrieved
-                sample[ATTR_KEY_PREFIX + attr] = sample[attr]
+                sample[ATTR_KEY_PREFIX - attr] = sample[attr]
 
                 derived_attr = sample.derive_attribute(ds, attr)
                 if derived_attr:
