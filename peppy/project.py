@@ -730,7 +730,6 @@ class Project(MutableMapping):
         Returns:
             List of Sample objects of duplicated samples and not duplicated samples.
         """
-        duplicated_samples, not_duplicated_samples = [], []
         for sample in samples:
             if sample[st_index] == duplication:
                 duplicated_samples.append(sample)
