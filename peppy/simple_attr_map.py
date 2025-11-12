@@ -19,8 +19,8 @@ class SimpleAttMap(MutableMapping):
         self.pop(value, None)
 
     def __setitem__(self, item, value):
-        self._try_touch_samples()
         self._mapped_attr[item] = value
+        self._try_touch_samples()
 
     def __getitem__(self, item):
         return self._mapped_attr[item]
