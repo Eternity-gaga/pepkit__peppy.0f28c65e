@@ -45,12 +45,6 @@ class Sample(SimpleAttMap):
         data = dict(series)
         _LOGGER.debug("Sample data: {data}")
 
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
-
         self.update(**data)
 
         if data_proj and PRJ_REF not in self:
@@ -64,14 +58,14 @@ class Sample(SimpleAttMap):
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
             prefix = "Project reference on a sample must be an instance of dict"
 
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
+        else:
+            # Force empty attmaps to null and ensure something's set.
+            self[PRJ_REF] = None
+            _LOGGER.debug("No project reference for sample")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
@@ -333,7 +327,7 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        return len(self.to_dict()) + 1
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
@@ -375,11 +369,11 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k == PRJ_REF or k.startswith("_")
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return k == PRJ_REF or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
