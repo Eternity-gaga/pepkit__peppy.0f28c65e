@@ -297,17 +297,37 @@ class Project(MutableMapping):
         )
 
     @classmethod
+    @classmethod
     def from_sample_yaml(cls, yaml_file: str):
         """
         Init a peppy project instance from a yaml file
 
         :param str yaml_file: path to yaml file
+        :return Project: a Project instance initialized from the YAML file
         """
-        _LOGGER.info("Processing project from yaml...")
-        with open(yaml_file, "r") as f:
-            prj_dict = yaml.safe_load(f)
-        pd_df = pd.DataFrame.from_dict(prj_dict)
-        return cls.from_pandas(pd_df)
+        if not os.path.exists(yaml_file) and not is_url(yaml_file):
+            raise OSError(f"Sample YAML file path does not exist: {yaml_file}")
+    
+        # Load YAML data
+        yaml_data = load_yaml(yaml_file)
+    
+        # Convert YAML data to DataFrame
+        if isinstance(yaml_data, list):
+            # List of sample dictionaries
+            samples_df = pd.DataFrame(yaml_data)
+        elif isinstance(yaml_data, dict):
+            # Single sample dictionary
+            samples_df = pd.DataFrame([yaml_data])
+        else:
+            raise InvalidConfigFileException(
+                f"Invalid YAML structure in {yaml_file}. Expected list or dict."
+            )
+    
+        # Replace NaN with empty string to match Project's behavior
+        samples_df = samples_df.replace(np.nan, "")
+    
+        # Create and return Project instance
+        return cls.from_pandas(samples_df=samples_df)
 
     def to_dict(
         self,
