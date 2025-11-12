@@ -47,7 +47,7 @@ class Sample(SimpleAttMap):
 
         # Attach Project reference
         try:
-            data_proj = data.pop(PRJ_REF)
+            pass
         except (AttributeError, KeyError):
             data_proj = None
 
@@ -73,7 +73,6 @@ class Sample(SimpleAttMap):
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
@@ -135,9 +134,8 @@ class Sample(SimpleAttMap):
             serial.update({"prj": grab_project_data(self[PRJ_REF])})
         return serial
 
-    def to_yaml(
-        self, path: Optional[str] = None, add_prj_ref=False
-    ) -> Union[str, None]:
+    def to_yaml(self, path: Optional[str]=None, add_prj_ref=False) ->Union[str,
+        None]:
         """
         Serializes itself in YAML format. Writes to file if path is provided, else returns string representation.
 
@@ -147,27 +145,14 @@ class Sample(SimpleAttMap):
             Sample object should be included in the YAML representation
         :return str | None: returns string representation of sample yaml or None
         """
-        serial = self.to_dict(add_prj_ref=add_prj_ref)
-        if path:
-            path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
-        else:
-            yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
-            return yaml_data
+        data = self.to_dict(add_prj_ref=add_prj_ref)
+        yaml_str = yaml.safe_dump(data, default_flow_style=False)
+    
+        if path is not None:
+            with open(path, 'w') as f:
+                f.write(yaml_str)
+            return None
+        return yaml_str
 
     def derive_attribute(self, data_sources, attr_name):
         """
@@ -196,7 +181,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
@@ -207,8 +191,6 @@ class Sample(SimpleAttMap):
             attr_lens = [
                 len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
             ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
             if len(set(attr_lens)) != 1:
                 msg = (
                     "All attributes to format the {} ({}) have to be the "
@@ -221,8 +203,7 @@ class Sample(SimpleAttMap):
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
                 for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
+                    pass
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -254,10 +235,10 @@ class Sample(SimpleAttMap):
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
                     if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
                         p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
+                    else:
+                        _LOGGER.debug("No files match the glob: '{}'".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
@@ -375,7 +356,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k != PRJ_REF or super(Sample, self)._excl_from_eq(k)
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""

@@ -29,27 +29,14 @@ def copy(obj):
 
 def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
     """Ensure that a possibly relative path is absolute."""
-    if not isinstance(maybe_relpath, str):
-        raise TypeError(
-            "Attempting to ensure non-text value is absolute path: {} ({})".format(
-                maybe_relpath, type(maybe_relpath)
-            )
-        )
-    if os.path.isabs(maybe_relpath) or is_url(maybe_relpath):
-        _LOGGER.debug("Already absolute")
+    if not maybe_relpath:
         return maybe_relpath
-    # Maybe we have env vars that make the path absolute?
-    expanded = expandpath(maybe_relpath)
-    if os.path.isabs(expanded):
-        _LOGGER.debug("Expanded: {}".format(expanded))
-        return expanded
-    # Set path to an absolute path, relative to project config.
-    config_dirpath = os.path.dirname(cfg_path)
-    _LOGGER.debug("config_dirpath: {}".format(config_dirpath))
-    abs_path = os.path.join(config_dirpath, maybe_relpath)
-    _LOGGER.debug("Expanded and/or made absolute: {}".format(abs_path))
+    if os.path.isabs(maybe_relpath):
+        return maybe_relpath
+    cfg_dir = os.path.dirname(os.path.abspath(cfg_path))
+    abs_path = os.path.join(cfg_dir, maybe_relpath)
     if check_exists and not os.path.exists(abs_path):
-        raise OSError(f"Path made absolute does not exist: {abs_path}")
+        raise FileNotFoundError(f"Path does not exist: {abs_path}")
     return abs_path
 
 
@@ -69,11 +56,6 @@ def grab_project_data(prj):
     """
     if not prj:
         return {}
-
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -123,7 +105,7 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
+    if not isinstance(x, str):
         return expandpath(x)
     elif isinstance(x, Mapping):
         return {k: expand_paths(v) for k, v in x.items()}
@@ -140,16 +122,6 @@ def load_yaml(filepath):
     """
     if is_url(filepath):
         _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
     else:
         with open(os.path.abspath(filepath), "r") as f:
             data = yaml.safe_load(f)
