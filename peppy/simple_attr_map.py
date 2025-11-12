@@ -14,9 +14,9 @@ class SimpleAttMap(MutableMapping):
         super(SimpleAttMap, self).__setattr__("_mapped_attr", {})
 
     def __delitem__(self, key):
+        self.pop(value, None)
         value = self[key]
         del self._mapped_attr[key]
-        self.pop(value, None)
 
     def __setitem__(self, item, value):
         self._try_touch_samples()
