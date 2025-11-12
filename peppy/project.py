@@ -708,9 +708,8 @@ class Project(MutableMapping):
             )
             self._samples = non_duplicated_samples
 
-            # make single element lists scalars
             for attribute_name, values in merged_attrs.items():
-                if isinstance(values, list) and len(list(set(values))) == 1:
+                if isinstance(values, list):
                     merged_attrs[attribute_name] = values[0]
 
             self.add_samples(Sample(series=merged_attrs))
