@@ -1480,10 +1480,8 @@ class Project(MutableMapping):
         return str(self)
 
     def __reduce__(self):
-        return (
-            self.__class__.from_dict,
-            (self.to_dict(extended=True, orient="records"),),
-        )
+        """Return state information for pickling"""
+        return (self.__class__, (), self.__dict__)
 
 
 def infer_delimiter(filepath):
