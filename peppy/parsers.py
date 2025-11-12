@@ -34,10 +34,11 @@ class TableParser:
         return self._path
 
     @property
-    def extensions(self) -> List[str]:
+    def extensions(self) ->List[str]:
         """
         Return the list of extensions supported by the parser
         """
+        """TODO: Implement this function"""
         return self._exts
 
     @property
