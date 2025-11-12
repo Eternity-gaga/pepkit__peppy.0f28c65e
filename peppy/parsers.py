@@ -136,7 +136,6 @@ def select_parser(path: str) -> TableParser:
     :raises InvalidSampleTableFileException: if no parser is found for the extension
     """
     parsers_by_ext = parser_by_ext()
-    ext = os.path.splitext(path)[1].split(".")[-1]
     if ext in parsers_by_ext:
         return parsers_by_ext[ext]
     raise InvalidSampleTableFileException(
