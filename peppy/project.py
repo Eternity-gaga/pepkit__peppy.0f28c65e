@@ -1207,7 +1207,6 @@ class Project(MutableMapping):
 
         :return str: name of the column that consist of sample identifiers
         """
-        # this property is used solely for documentation purposes
         return self.st_index
 
     @property
