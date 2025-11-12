@@ -149,7 +149,6 @@ class Sample(SimpleAttMap):
         """
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
-            path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
                 with open(path, "w") as outfile:
                     try:
