@@ -828,7 +828,7 @@ class Project(MutableMapping):
                         dictionary
                         """
                         if attname in merged_attrs:
-                            return merged_attrs[attname] + [attval]
+                            return [attval]
                         return [str(attval).rstrip()]
 
                     for attname, attval in rowdata.items():
