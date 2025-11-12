@@ -960,16 +960,6 @@ class Project(MutableMapping):
             created from a config file
         """
         amendments = [amendments] if isinstance(amendments, str) else amendments
-        if amendments is None:
-            raise TypeError(
-                "The amendment argument can not be null. To deactivate an "
-                "amendment use the deactivate_amendments method."
-            )
-        if not self[CONFIG_FILE_KEY]:
-            raise NotImplementedError(
-                "amendment activation isn't supported on a project not "
-                "created from a config file"
-            )
         prev = [(k, v) for k, v in self.items() if not k.startswith("_")]
         conf_file = self[CONFIG_FILE_KEY]
         self.__init__(cfg=conf_file, amendments=amendments)
