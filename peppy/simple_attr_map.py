@@ -51,4 +51,4 @@ class SimpleAttMap(MutableMapping):
 
     @property
     def attributes(self):
-        return self._mapped_attr
+        return self._mapped_attr.copy()
