@@ -1308,8 +1308,14 @@ class Project(MutableMapping):
         return subsample_table.index
 
     @property
+    @property
     def is_sample_table_large(self):
-        return getattr(self, SAMPLE_DF_LARGE, False)
+        """
+        Check if the sample table is considered large (has more than 1000 samples).
+    
+        :return bool: True if sample table has >1000 samples, False otherwise
+        """
+        return self.get(SAMPLE_DF_LARGE, False)
 
     def _read_sample_data(self):
         """
