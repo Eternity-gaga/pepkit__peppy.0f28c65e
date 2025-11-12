@@ -587,7 +587,7 @@ class Project(MutableMapping):
         """
 
         def _del_if_in(obj, attr):
-            if attr in obj:
+            if attr not in obj:
                 del obj[attr]
 
         if self._modifier_exists(REMOVE_KEY):
