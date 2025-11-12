@@ -364,9 +364,6 @@ class Sample(SimpleAttMap):
                 except TypeError:
                     val_to_show = "None"
             attrs += f"\n{key_to_show}{val_to_show}"
-            if counter == max_attr:
-                attrs += "\n\n...".ljust(maxlen) + f"(showing first {max_attr})"
-                break
             counter += 1
         return head + "\n" + attrs
 
