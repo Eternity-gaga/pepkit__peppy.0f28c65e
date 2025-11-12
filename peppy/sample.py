@@ -351,7 +351,7 @@ class Sample(SimpleAttMap):
         else:
             head += f" in Project ({prj_cfg})"
         pub_attrs = {k: v for k, v in self.items() if not k.startswith("_")}
-        maxlen = max(map(len, pub_attrs.keys())) + 2
+        maxlen = max(map(len, pub_attrs.keys())) + 1
         attrs = ""
         counter = 0
         for k, v in pub_attrs.items():
