@@ -1320,46 +1320,41 @@ class Project(MutableMapping):
         :param str sample_table: a path to a sample table
         :param List[str] sample_table: a list of paths to sample tables
         """
-
-        no_metadata_msg = "No {} specified"
-        if self[SAMPLE_TABLE_FILE_KEY] is not None:
-            st = self[SAMPLE_TABLE_FILE_KEY]
-        else:
-            if CONFIG_KEY not in self:
-                _LOGGER.info("No config key in Project, or reading project from dict")
-                return
-            if CFG_SAMPLE_TABLE_KEY not in self[CONFIG_KEY]:
-                _LOGGER.debug(f"No {CFG_SAMPLE_TABLE_KEY} found in config file")
-                return
-            st = self[CONFIG_KEY][CFG_SAMPLE_TABLE_KEY]
-
-        if self[SUBSAMPLE_TABLES_FILE_KEY] is not None:
-            sst = self[SUBSAMPLE_TABLES_FILE_KEY]
-        else:
-            if (
-                CONFIG_KEY in self
-                and self[CONFIG_KEY].get(CFG_SUBSAMPLE_TABLE_KEY) is not None
-            ):
-                sst = make_list(self[CONFIG_KEY][CFG_SUBSAMPLE_TABLE_KEY], str)
+        if SAMPLE_TABLE_FILE_KEY in self and self[SAMPLE_TABLE_FILE_KEY]:
+            sample_table_path = self[SAMPLE_TABLE_FILE_KEY]
+            _LOGGER.debug(f"Reading sample table from: {sample_table_path}")
+        
+            # Read sample table
+            if isinstance(sample_table_path, list):
+                # Multiple sample tables - concatenate them
+                dfs = []
+                for path in sample_table_path:
+                    dfs.append(select_parser(path))
+                self[SAMPLE_DF_KEY] = pd.concat(dfs, ignore_index=True)
             else:
-                sst = None
-
-        if st is not None:
-            parser_class = select_parser(path=st)
-            self[SAMPLE_DF_KEY] = parser_class(path=st).table.replace(np.nan, "")
+                # Single sample table
+                self[SAMPLE_DF_KEY] = select_parser(sample_table_path)
+        
+            # Replace NaN with empty string
+            self[SAMPLE_DF_KEY] = self[SAMPLE_DF_KEY].replace(np.nan, "")
+        
+            # Check if table is large
             self[SAMPLE_DF_LARGE] = self[SAMPLE_DF_KEY].shape[0] > 1000
-        else:
-            _LOGGER.warning(no_metadata_msg.format(CFG_SAMPLE_TABLE_KEY))
-            self[SAMPLE_DF_KEY] = None
-        if sst is not None:
-            ssts = []
-            for subsample_table in sst:
-                parser_class = select_parser(path=subsample_table)
-                ssts.append(parser_class(path=subsample_table).table)
-            self[SUBSAMPLE_DF_KEY] = ssts
-        else:
-            _LOGGER.debug(no_metadata_msg.format(CFG_SUBSAMPLE_TABLE_KEY))
-            self[SUBSAMPLE_DF_KEY] = None
+
+        # Read subsample tables if they exist
+        if SUBSAMPLE_TABLES_FILE_KEY in self and self[SUBSAMPLE_TABLES_FILE_KEY]:
+            subsample_table_path = self[SUBSAMPLE_TABLES_FILE_KEY]
+            _LOGGER.debug(f"Reading subsample tables from: {subsample_table_path}")
+        
+            if isinstance(subsample_table_path, list):
+                # Multiple subsample tables
+                self[SUBSAMPLE_DF_KEY] = [select_parser(path) for path in subsample_table_path]
+            else:
+                # Single subsample table
+                self[SUBSAMPLE_DF_KEY] = [select_parser(subsample_table_path)]
+        
+            # Replace NaN with empty string in all subsample tables
+            self[SUBSAMPLE_DF_KEY] = [df.replace(np.nan, "") for df in self[SUBSAMPLE_DF_KEY]]
 
     @property
     def pep_version(self):
