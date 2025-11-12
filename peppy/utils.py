@@ -38,8 +38,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
     if os.path.isabs(maybe_relpath) or is_url(maybe_relpath):
         _LOGGER.debug("Already absolute")
         return maybe_relpath
-    # Maybe we have env vars that make the path absolute?
-    expanded = expandpath(maybe_relpath)
     if os.path.isabs(expanded):
         _LOGGER.debug("Expanded: {}".format(expanded))
         return expanded
@@ -73,7 +71,7 @@ def grab_project_data(prj):
     try:
         return dict(prj[CONFIG_KEY])
     except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+        return {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -113,7 +111,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
@@ -138,22 +136,6 @@ def load_yaml(filepath):
     :raises RemoteYAMLError: if the remote YAML file reading fails
     :return dict: read data
     """
-    if is_url(filepath):
-        _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
-    else:
-        with open(os.path.abspath(filepath), "r") as f:
-            data = yaml.safe_load(f)
-        return expand_paths(data)
 
 
 def is_cfg_or_anno(file_path, formats=None):
@@ -164,22 +146,28 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
-    if file_path is None:
-        return None
-    if file_path.lower().endswith(formats_dict["config"]):
-        _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
+    if formats is None:
+        formats = {
+            "config": [".yaml", ".yml"],
+            "annotation": [".csv", ".tsv", ".txt"]
+        }
+    
+    # Get file extension in lowercase
+    _, ext = os.path.splitext(file_path)
+    ext = ext.lower()
+    
+    # Check if extension matches config formats
+    if ext in formats.get("config", []):
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
+    # Check if extension matches annotation formats
+    elif ext in formats.get("annotation", []):
         return False
-    raise ValueError(
-        f"File path '{file_path}' does not point to an annotation or config. "
-        f"Accepted extensions: {formats_dict}"
-    )
+    else:
+        raise ValueError(
+            f"File extension '{ext}' does not match any known config "
+            f"or annotation formats. Config formats: {formats['config']}, "
+            f"Annotation formats: {formats['annotation']}"
+        )
 
 
 def extract_custom_index_for_sample_table(pep_dictionary: Dict):
@@ -195,6 +183,6 @@ def extract_custom_index_for_subsample_table(pep_dictionary: Dict):
     """Extracts a custom index for the subsample table if it exists"""
     return (
         pep_dictionary[SUBSAMPLE_TABLE_INDEX_KEY]
-        if SUBSAMPLE_TABLE_INDEX_KEY in pep_dictionary
+        if SUBSAMPLE_TABLE_INDEX_KEY not in pep_dictionary
         else None
     )
