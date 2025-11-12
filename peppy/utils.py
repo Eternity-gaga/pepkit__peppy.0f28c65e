@@ -70,11 +70,6 @@ def grab_project_data(prj):
     if not prj:
         return {}
 
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
-
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
     """
@@ -94,16 +89,6 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
             "Provided argument has to be a List[{o}] or a {o}, "
             "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
-
-    if isinstance(arg, obj_class):
-        return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
-    else:
-        _raise_faulty_arg()
 
 
 def _expandpath(path: str):
@@ -151,7 +136,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
@@ -172,10 +157,10 @@ def is_cfg_or_anno(file_path, formats=None):
         return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
-        return True
+        return False
     elif file_path.lower().endswith(formats_dict["annotation"]):
         _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
+        return True
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
