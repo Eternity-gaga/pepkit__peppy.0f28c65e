@@ -105,30 +105,21 @@ class Sample(SimpleAttMap):
             :param str name: name of the object to represent.
             :param Iterable[str] to_skip: names of attributes to ignore.
             """
-            if name:
-                _LOGGER.log(5, "Converting to dict: {name}")
-            if isinstance(obj, list):
-                return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Mapping):
-                return {
-                    k: _obj2dict(v, name=k)
-                    for k, v in obj.items()
-                    if not k.startswith("_")
-                }
-            if isinstance(obj, set):
-                return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
+            if obj is None or isinstance(obj, (str, int, float, bool)):
                 return obj
+            if isinstance(obj, (list, tuple, set)):
+                return [_obj2dict(item) for item in obj]
+            if isinstance(obj, dict):
+                return {k: _obj2dict(v) for k, v in obj.items()}
+            if isinstance(obj, pd.DataFrame):
+                return None  # Excluded as per _excl_classes_from_todict
+    
+            # Handle custom objects
+            result = {}
+            for attr, value in obj.items():
+                if not attr.startswith('_'):
+                    result[attr] = _obj2dict(value)
+            return result
 
         serial = _obj2dict(self)
         if add_prj_ref:
