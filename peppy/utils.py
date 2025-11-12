@@ -168,14 +168,9 @@ def is_cfg_or_anno(file_path, formats=None):
         "config": (".yaml", ".yml"),
         "annotation": (".csv", ".tsv"),
     }
-    if file_path is None:
-        return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
