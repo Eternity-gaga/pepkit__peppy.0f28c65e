@@ -634,13 +634,7 @@ class Project(MutableMapping):
                 disable=not (self.is_sample_table_large and self.progressbar),
                 console=Console(file=sys.stderr),
             ):
-                for attr, new in synonyms.items():
-                    if attr in sample:
-                        sample[new] = sample[attr]
-                    else:
-                        _LOGGER.warning(
-                            f"The sample attribute to duplicate not found: {attr}"
-                        )
+                pass
 
     def _assert_samples_have_names(self):
         """
