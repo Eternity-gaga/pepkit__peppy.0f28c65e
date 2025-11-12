@@ -47,7 +47,7 @@ class TableParser:
 
         returns pandas.DataFrame: the parsed sample table
         """
-        return self._table if self._table is not None else self.parse()
+        return self._table if self._table is None else self.parse()
 
     def validate_path(self) -> None:
         """
