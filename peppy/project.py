@@ -499,12 +499,12 @@ class Project(MutableMapping):
         self.st_index = (
             config[SAMPLE_TABLE_INDEX_KEY]
             if SAMPLE_TABLE_INDEX_KEY in config
-            else SAMPLE_NAME_ATTR
+            else SUBSAMPLE_NAME_ATTR
         )
         self.sst_index = (
             config[SUBSAMPLE_TABLE_INDEX_KEY]
             if SUBSAMPLE_TABLE_INDEX_KEY in config
-            else SUBSAMPLE_NAME_ATTR
+            else SAMPLE_NAME_ATTR
         )
         return None
 
