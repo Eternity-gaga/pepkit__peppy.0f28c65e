@@ -1042,26 +1042,33 @@ class Project(MutableMapping):
             a configuration file (no basis, then, for inference)
         :raise InvalidConfigFileException: if specified Project name is invalid
         """
-        if CONFIG_KEY not in self:
-            return
-        if NAME_KEY in self[CONFIG_KEY]:
-            if " " in self[CONFIG_KEY][NAME_KEY]:
+        try:
+            # Check if name is already set in config
+            if CONFIG_KEY in self and NAME_KEY in self[CONFIG_KEY]:
+                return str(self[CONFIG_KEY][NAME_KEY])
+        
+            # If no config file, can't infer name
+            if CONFIG_FILE_KEY not in self or not self[CONFIG_FILE_KEY]:
                 raise InvalidConfigFileException(
-                    "Specified Project name ({}) contains whitespace".format(
-                        self[CONFIG_KEY][NAME_KEY]
-                    )
+                    "Cannot infer project name - no config file specified"
                 )
-            return self[CONFIG_KEY][NAME_KEY].replace(" ", "_")
-        if not self[CONFIG_FILE_KEY]:
-            raise NotImplementedError(
-                "Project name inference isn't supported "
-                "on a project that lacks a config file."
-            )
-        config_folder = os.path.dirname(self[CONFIG_FILE_KEY])
-        project_name = os.path.basename(config_folder)
-        if project_name == METADATA_KEY:
-            project_name = os.path.basename(os.path.dirname(config_folder))
-        return project_name.replace(" ", "_")
+        
+            # Get directory containing config file
+            config_dir = os.path.dirname(os.path.abspath(self[CONFIG_FILE_KEY]))
+            dir_name = os.path.basename(config_dir)
+        
+            # Special case for "metadata" folder
+            if dir_name.lower() == "metadata":
+                parent_dir = os.path.dirname(config_dir)
+                if parent_dir:  # Only use parent if it exists
+                    return os.path.basename(parent_dir)
+        
+            return dir_name
+    
+        except Exception as e:
+            raise InvalidConfigFileException(
+                f"Could not infer project name: {str(e)}"
+            ) from e
 
     def get_description(self):
         """
