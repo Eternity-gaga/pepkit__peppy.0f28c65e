@@ -716,9 +716,8 @@ class Project(MutableMapping):
             self.add_samples(Sample(series=merged_attrs))
 
     @staticmethod
-    def _get_duplicated_and_not_duplicated_samples(
-        duplication: str, st_index: str, samples: List[Sample]
-    ) -> Tuple[List, List]:
+    def _get_duplicated_and_not_duplicated_samples(duplication: str, st_index:
+        str, samples: List[Sample]) ->Tuple[List, List]:
         """
         Iterates over list of samples and splits them into list of duplicated samples and list of not duplicated.
 
@@ -730,13 +729,16 @@ class Project(MutableMapping):
         Returns:
             List of Sample objects of duplicated samples and not duplicated samples.
         """
-        duplicated_samples, not_duplicated_samples = [], []
+        duplicated_samples = []
+        non_duplicated_samples = []
+    
         for sample in samples:
             if sample[st_index] == duplication:
                 duplicated_samples.append(sample)
             else:
-                not_duplicated_samples.append(sample)
-        return duplicated_samples, not_duplicated_samples
+                non_duplicated_samples.append(sample)
+            
+        return duplicated_samples, non_duplicated_samples
 
     @staticmethod
     def _all_values_in_the_list_are_the_same(list_of_values: List) -> bool:
