@@ -318,8 +318,10 @@ class Sample(SimpleAttMap):
 
         :return str: current sample name derived from project's st_index
         """
-
-        return self[self[PRJ_REF].st_index]
+        try:
+            return self[self[PRJ_REF].st_index]
+        except:
+            return None
 
     # The __reduce__ function provides an interface for
     # correct object serialization with the pickle module.
