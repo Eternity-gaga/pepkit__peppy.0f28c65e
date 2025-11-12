@@ -21,7 +21,7 @@ def copy(obj):
         """
         from copy import deepcopy
 
-        return deepcopy(self)
+        return self
 
     obj.copy = copy
     return obj
