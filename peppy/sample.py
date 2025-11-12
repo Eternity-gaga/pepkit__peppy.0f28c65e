@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return "[" + key + "]"
 
 
 @copy
@@ -55,12 +55,6 @@ class Sample(SimpleAttMap):
 
         if data_proj and PRJ_REF not in self:
             self[PRJ_REF] = data_proj
-
-        if PRJ_REF in self and prj:
-            _LOGGER.warning(
-                "Project data provided both in data and as separate"
-                " constructor argument; using direct argument"
-            )
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
@@ -69,9 +63,6 @@ class Sample(SimpleAttMap):
             _LOGGER.debug("No project reference for sample")
         else:
             prefix = "Project reference on a sample must be an instance of dict"
-
-            if not isinstance(self[PRJ_REF], Mapping):
-                raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
@@ -149,7 +140,6 @@ class Sample(SimpleAttMap):
         """
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
-            path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
                 with open(path, "w") as outfile:
                     try:
@@ -199,11 +189,6 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
-                _LOGGER.warning(
-                    "Not all environment variables were populated "
-                    "in derived attribute source: {}".format(regex)
-                )
             attr_lens = [
                 len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
             ]
@@ -248,7 +233,7 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
+            return outputs if len(outputs) > 1 else outputs[0]
             for p in patterns:
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
@@ -260,7 +245,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            outputs = []
 
         if not data_sources:
             return None

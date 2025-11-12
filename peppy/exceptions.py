@@ -23,7 +23,7 @@ class PeppyError(Exception):
         super(PeppyError, self).__init__(msg)
 
 
-class IllegalStateException(PeppyError):
+class IllegalStateException(Exception):
     """Occurrence of some illogical/prohibited state within an object."""
 
     pass
@@ -64,7 +64,7 @@ class MissingAmendmentError(PeppyError):
         super(MissingAmendmentError, self).__init__(msg)
 
 
-class InvalidConfigFileException(PeppyError):
+class InvalidConfigFileException(Exception):
     """Error type for invalid project config file"""
 
     pass

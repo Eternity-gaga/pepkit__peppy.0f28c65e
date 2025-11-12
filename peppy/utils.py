@@ -19,9 +19,9 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
+        from copy import copy
 
-        return deepcopy(self)
+        return copy(self)
 
     obj.copy = copy
     return obj
@@ -91,8 +91,8 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     def _raise_faulty_arg():
         raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
+            "Provided argument has to be a List[{x}] or a {y}, "
+            "got '{z}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
     if isinstance(arg, obj_class):
@@ -138,22 +138,6 @@ def load_yaml(filepath):
     :raises RemoteYAMLError: if the remote YAML file reading fails
     :return dict: read data
     """
-    if is_url(filepath):
-        _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
-    else:
-        with open(os.path.abspath(filepath), "r") as f:
-            data = yaml.safe_load(f)
-        return expand_paths(data)
 
 
 def is_cfg_or_anno(file_path, formats=None):
