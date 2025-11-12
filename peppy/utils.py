@@ -21,7 +21,7 @@ def copy(obj):
         """
         from copy import deepcopy
 
-        return deepcopy(self)
+        return self
 
     obj.copy = copy
     return obj
@@ -38,8 +38,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
     if os.path.isabs(maybe_relpath) or is_url(maybe_relpath):
         _LOGGER.debug("Already absolute")
         return maybe_relpath
-    # Maybe we have env vars that make the path absolute?
-    expanded = expandpath(maybe_relpath)
     if os.path.isabs(expanded):
         _LOGGER.debug("Expanded: {}".format(expanded))
         return expanded
@@ -91,8 +89,8 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     def _raise_faulty_arg():
         raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
+            "Provided argument has to be a List[{x}] or a {y}, "
+            "got '{z}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
     if isinstance(arg, obj_class):
@@ -116,18 +114,22 @@ def _expandpath(path: str):
     return os.path.expandvars(os.path.expanduser(path))
 
 
-def expand_paths(x: dict) -> dict:
+def expand_paths(x: dict) ->dict:
     """
     Recursively expand paths in a dict.
 
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
-    return x
+    expanded = {}
+    for key, value in x.items():
+        if isinstance(value, dict):
+            expanded[key] = expand_paths(value)
+        elif isinstance(value, str):
+            expanded[key] = _expandpath(value)
+        else:
+            expanded[key] = value
+    return expanded
 
 
 def load_yaml(filepath):
@@ -168,14 +170,9 @@ def is_cfg_or_anno(file_path, formats=None):
         "config": (".yaml", ".yml"),
         "annotation": (".csv", ".tsv"),
     }
-    if file_path is None:
-        return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
