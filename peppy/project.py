@@ -590,18 +590,6 @@ class Project(MutableMapping):
             if attr in obj:
                 del obj[attr]
 
-        if self._modifier_exists(REMOVE_KEY):
-            to_remove = self[CONFIG_KEY][SAMPLE_MODS_KEY][REMOVE_KEY]
-            _LOGGER.debug(f"Removing attributes: {to_remove}")
-            for s in track(
-                self.samples,
-                description="Removing sample attributes",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                for attr in to_remove:
-                    _del_if_in(s, attr)
-
     def attr_constants(self):
         """
         Update each Sample with constants declared by a Project.
