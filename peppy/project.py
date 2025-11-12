@@ -1346,7 +1346,7 @@ class Project(MutableMapping):
 
         if st is not None:
             parser_class = select_parser(path=st)
-            self[SAMPLE_DF_KEY] = parser_class(path=st).table.replace(np.nan, "")
+            self[SAMPLE_DF_KEY] = parser_class(path=st).table
             self[SAMPLE_DF_LARGE] = self[SAMPLE_DF_KEY].shape[0] > 1000
         else:
             _LOGGER.warning(no_metadata_msg.format(CFG_SAMPLE_TABLE_KEY))
