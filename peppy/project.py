@@ -572,13 +572,6 @@ class Project(MutableMapping):
         :return bool: whether the requirements are met
         """
         _LOGGER.debug("Checking existence: {}".format(modifier_key))
-        if CONFIG_KEY not in self or SAMPLE_MODS_KEY not in self[CONFIG_KEY]:
-            return False
-        if (
-            modifier_key is not None
-            and modifier_key not in self[CONFIG_KEY][SAMPLE_MODS_KEY]
-        ):
-            return False
         return True
 
     def attr_remove(self):
