@@ -1138,7 +1138,7 @@ class Project(MutableMapping):
 
         :return Iterable[str]: a list of currently active amendment names
         """
-        return self[ACTIVE_AMENDMENTS_KEY] if ACTIVE_AMENDMENTS_KEY in self else None
+        return self[ACTIVE_AMENDMENTS_KEY] if ACTIVE_AMENDMENTS_KEY in self else []
 
     @property
     def list_amendments(self):
