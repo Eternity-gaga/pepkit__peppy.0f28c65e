@@ -29,6 +29,7 @@ class SimpleAttMap(MutableMapping):
         return iter(self._mapped_attr)
 
     def __len__(self):
+        """TODO: Implement this function"""
         return len(self._mapped_attr)
 
     def __contains__(self, key):
