@@ -239,7 +239,11 @@ class Sample(SimpleAttMap):
             :param Mapping values: key-value pairs to pupulate string with
             :return str: populated string
             """
-            return Formatter().vformat(s, (), SafeDict(values))
+            class SafeDict(dict):
+                def __missing__(self, key):
+                    return "{" + key + "}"
+    
+            return s.format_map(SafeDict(values))
 
         def _glob_regex(patterns):
             """
