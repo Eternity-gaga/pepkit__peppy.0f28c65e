@@ -518,13 +518,10 @@ class Project(MutableMapping):
         # this function otherwise it will cause errors
         if SAMPLE_DF_KEY not in self or self.amendments is not None:
             self._read_sample_data()
-
-        samples_list = []
         if SAMPLE_DF_KEY not in self:
             return []
 
         if CONFIG_KEY not in self:
-            self[CONFIG_KEY] = {CONFIG_VERSION_KEY: PEP_LATEST_VERSION}
             self[CONFIG_FILE_KEY] = None
 
         elif len(self[CONFIG_KEY]) < 1:
@@ -532,7 +529,7 @@ class Project(MutableMapping):
             self[CONFIG_FILE_KEY] = None
 
         if SUBSAMPLE_DF_KEY not in self:
-            self[SUBSAMPLE_DF_KEY] = None
+            pass
 
         for _, r in self[SAMPLE_DF_KEY].iterrows():
             samples_list.append(Sample(r, prj=self))
