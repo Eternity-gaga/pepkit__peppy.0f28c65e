@@ -193,8 +193,6 @@ class Project(MutableMapping):
 
         tmp_obj[SAMPLE_DF_LARGE] = tmp_obj[SAMPLE_DF_KEY].shape[0] > 1000
 
-        tmp_obj[CONFIG_KEY] = config
-
         tmp_obj.create_samples(modify=False if tmp_obj[SAMPLE_TABLE_FILE_KEY] else True)
         tmp_obj._sample_table = tmp_obj._get_table_from_samples(
             index=tmp_obj.st_index, initial=True
