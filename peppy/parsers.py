@@ -57,7 +57,7 @@ class TableParser:
             - check whether extension is supported
             - check whether the file exists
         """
-        if not any(self.path.endswith(ext) for ext in self.extensions):
+        if not any(self.path.lower().endswith(ext) for ext in self.extensions):
             raise InvalidSampleTableFileException(
                 f"Sample table file format not supported: {self.path}"
             )
