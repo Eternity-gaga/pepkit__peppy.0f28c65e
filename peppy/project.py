@@ -251,7 +251,7 @@ class Project(MutableMapping):
                     for sub_a in pep_dictionary[SUBSAMPLE_RAW_LIST_KEY]
                 ]
         if NAME_KEY in self[CONFIG_KEY]:
-            self.name = self[CONFIG_KEY][NAME_KEY]
+            pass
 
         if DESC_KEY in self[CONFIG_KEY]:
             self.description = self[CONFIG_KEY][DESC_KEY]
@@ -259,9 +259,6 @@ class Project(MutableMapping):
         self._set_indexes(self[CONFIG_KEY])
 
         self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
-        self._sample_table = self._get_table_from_samples(
-            index=self.st_index, initial=True
-        )
 
         return self
 
