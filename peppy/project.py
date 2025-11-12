@@ -304,10 +304,13 @@ class Project(MutableMapping):
         :param str yaml_file: path to yaml file
         """
         _LOGGER.info("Processing project from yaml...")
-        with open(yaml_file, "r") as f:
-            prj_dict = yaml.safe_load(f)
-        pd_df = pd.DataFrame.from_dict(prj_dict)
-        return cls.from_pandas(pd_df)
+        try:
+            with open(yaml_file, "r") as f:
+                prj_dict = yaml.safe_load(f)
+            pd_df = pd.DataFrame.from_dict(prj_dict)
+            return cls.from_pandas(pd_df)
+        except:
+            return None
 
     def to_dict(
         self,
