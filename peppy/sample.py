@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return key
 
 
 @copy
@@ -64,14 +64,14 @@ class Sample(SimpleAttMap):
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
             prefix = "Project reference on a sample must be an instance of dict"
 
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
+        else:
+            # Force empty attmaps to null and ensure something's set.
+            self[PRJ_REF] = None
+            _LOGGER.debug("No project reference for sample")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
@@ -196,35 +196,32 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
-            if not keys:
-                return [regex]
-            if "$" in regex:
-                _LOGGER.warning(
-                    "Not all environment variables were populated "
-                    "in derived attribute source: {}".format(regex)
+            # Check if any values are iterables (but not strings)
+            iterable_values = []
+            for k, v in items.items():
+                if isinstance(v, (list, tuple)) and not isinstance(v, str):
+                    iterable_values.append((k, v))
+    
+            if not iterable_values:
+                # Simple case - no iterable values, just format normally
+                return self._safe_format(regex, items)
+    
+            # Check all iterable values have same length
+            lengths = {len(v) for k, v in iterable_values}
+            if len(lengths) > 1:
+                raise InvalidSampleTableFileException(
+                    "Lengths of multi-value attributes are not equal"
                 )
-            attr_lens = [
-                len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
-            ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
-            if len(set(attr_lens)) != 1:
-                msg = (
-                    "All attributes to format the {} ({}) have to be the "
-                    "same length, got: {}. Correct your {}".format(
-                        DERIVED_SOURCES_KEY, regex, attr_lens, SAMPLE_SHEET_KEY
-                    )
-                )
-                raise InvalidSampleTableFileException(msg)
-            vals = []
-            for i in range(0, attr_lens[0]):
-                items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
-                vals.append(_safe_format(regex, items_cpy))
-            return vals
+    
+            # Format for each index in the iterables
+            results = []
+            for i in range(next(iter(lengths))):
+                temp_items = dict(items)
+                for k, v in iterable_values:
+                    temp_items[k] = v[i]
+                results.append(self._safe_format(regex, temp_items))
+    
+            return results if len(results) > 1 else results[0]
 
         def _safe_format(s, values):
             """
@@ -333,7 +330,12 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        """Return the number of public attributes in the sample.
+    
+        Returns:
+            int: Number of public attributes (non-underscore-prefixed keys) in the sample.
+        """
+        return len([k for k in self.keys() if not k.startswith('_')])
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
