@@ -124,11 +124,11 @@ class Sample(SimpleAttMap):
                 # TODO: this fails with ValueError for multi-element array.
                 return obj.item()
             elif isnull(obj):
+                return obj
+            else:
                 # Missing values as evaluated by pandas.isnull().
                 # This gets correctly written into yaml.
                 return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -199,7 +199,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -253,11 +253,6 @@ class Sample(SimpleAttMap):
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
