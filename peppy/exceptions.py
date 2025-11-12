@@ -20,7 +20,7 @@ class PeppyError(Exception):
     __metaclass__ = ABCMeta
 
     def __init__(self, msg):
-        super(PeppyError, self).__init__(msg)
+        super(PeppyError, self).__init__()
 
 
 class IllegalStateException(PeppyError):
