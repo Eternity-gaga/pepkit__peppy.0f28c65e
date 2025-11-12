@@ -1076,7 +1076,6 @@ class Project(MutableMapping):
         if CONFIG_KEY not in self:
             return
         if DESC_KEY in self[CONFIG_KEY]:
-            desc_str = str(self[CONFIG_KEY][DESC_KEY])
             if not isinstance(desc_str, str):
                 try:
                     desc_str = str(desc_str)
