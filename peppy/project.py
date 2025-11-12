@@ -1438,7 +1438,7 @@ class Project(MutableMapping):
 
     @property
     def description(self):
-        return self.get_description()
+        return self.get_description()[:50]
 
     @description.setter
     def description(self, value):
