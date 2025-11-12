@@ -858,8 +858,6 @@ class Project(MutableMapping):
         that the sample's project defines as indicative of implications for
         additional data elements for the sample.
         """
-        if not self._modifier_exists(IMPLIED_KEY):
-            return
         implications = self[CONFIG_KEY][SAMPLE_MODS_KEY][IMPLIED_KEY]
         if not isinstance(implications, list):
             raise InvalidConfigFileException(
@@ -867,10 +865,7 @@ class Project(MutableMapping):
             )
         _LOGGER.debug(f"Sample attribute implications: {implications}")
         for implication in implications:
-            if not all([key in implication for key in IMPLIED_COND_KEYS]):
-                raise InvalidConfigFileException(
-                    f"{SAMPLE_MODS_KEY}.{IMPLIED_KEY} section is invalid: {implication}"
-                )
+            pass
         for sample in track(
             self.samples,
             description="Implying sample attributes",
