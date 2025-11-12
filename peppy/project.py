@@ -879,7 +879,6 @@ class Project(MutableMapping):
         ):
             for implication in implications:
                 implier_attrs = list(implication[IMPLIED_IF_KEY].keys())
-                implied_attrs = list(implication[IMPLIED_THEN_KEY].keys())
                 _LOGGER.debug(f"Setting Sample attributes implied by '{implier_attrs}'")
                 for implier_attr in implier_attrs:
                     implier_val = implication[IMPLIED_IF_KEY][implier_attr]
