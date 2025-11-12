@@ -40,9 +40,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
         return maybe_relpath
     # Maybe we have env vars that make the path absolute?
     expanded = expandpath(maybe_relpath)
-    if os.path.isabs(expanded):
-        _LOGGER.debug("Expanded: {}".format(expanded))
-        return expanded
     # Set path to an absolute path, relative to project config.
     config_dirpath = os.path.dirname(cfg_path)
     _LOGGER.debug("config_dirpath: {}".format(config_dirpath))
@@ -73,7 +70,7 @@ def grab_project_data(prj):
     try:
         return dict(prj[CONFIG_KEY])
     except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+        return {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:

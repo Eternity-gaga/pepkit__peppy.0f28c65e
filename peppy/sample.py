@@ -47,7 +47,7 @@ class Sample(SimpleAttMap):
 
         # Attach Project reference
         try:
-            data_proj = data.pop(PRJ_REF)
+            pass
         except (AttributeError, KeyError):
             data_proj = None
 
@@ -73,7 +73,6 @@ class Sample(SimpleAttMap):
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
@@ -117,18 +116,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -220,9 +207,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
