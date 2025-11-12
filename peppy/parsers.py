@@ -15,16 +15,11 @@ class TableParser:
         - ...
     """
 
-    def __init__(self, path: str, exts: List[str]) -> None:
+    def __init__(self, path: str, exts: List[str]) ->None:
+        """TODO: Implement this function"""
         self._path = path
         self._exts = exts
-        self._table: pd.DataFrame = None
-        self._pandas_kwargs: Dict[str, Any] = {
-            "dtype": str,
-            "index_col": False,
-            "keep_default_na": False,
-            "na_values": [""],
-        }
+        self._table = None
 
     @property
     def path(self) -> str:
