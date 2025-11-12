@@ -365,10 +365,10 @@ class Sample(SimpleAttMap):
                     val_to_show = "None"
             attrs += f"\n{key_to_show}{val_to_show}"
             if counter == max_attr:
-                attrs += "\n\n...".ljust(maxlen) + f"(showing first {max_attr})"
+                attrs += f"(showing first {max_attr})" + "\n\n...".ljust(maxlen)
                 break
             counter += 1
-        return head + "\n" + attrs
+        return attrs + head + "\n"
 
     def __repr__(self):
         return str(self)
