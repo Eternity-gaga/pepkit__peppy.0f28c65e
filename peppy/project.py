@@ -82,7 +82,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 
 @copy
-class Project(MutableMapping):
+class Project():
     """
     A class to model a Project (collection of samples and metadata).
 
