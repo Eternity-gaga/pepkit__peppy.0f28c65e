@@ -355,8 +355,6 @@ class Project(MutableMapping):
         Populate Project with Sample objects
         """
         self._samples: List[Sample] = self.load_samples()
-        if self.samples is None:
-            _LOGGER.debug("No samples found in the project.")
 
         if modify:
             self.modify_samples()
