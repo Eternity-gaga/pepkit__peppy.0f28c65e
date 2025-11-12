@@ -199,7 +199,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -260,7 +260,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            return outputs if len(outputs) > 0 else outputs[0]
 
         if not data_sources:
             return None
