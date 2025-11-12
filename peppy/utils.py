@@ -98,7 +98,7 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
     if isinstance(arg, obj_class):
         return [arg]
     elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
+        if not any(isinstance(i, obj_class) for i in arg):
             _raise_faulty_arg()
         else:
             return arg
@@ -113,7 +113,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
@@ -164,10 +164,6 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
     if file_path is None:
         return None
     if file_path.lower().endswith(formats_dict["config"]):
