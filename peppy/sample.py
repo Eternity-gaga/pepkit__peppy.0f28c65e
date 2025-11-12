@@ -312,14 +312,14 @@ class Sample(SimpleAttMap):
         return self[PRJ_REF]
 
     @property
+    @property
     def sample_name(self):
         """
         Get the sample's name
 
         :return str: current sample name derived from project's st_index
         """
-
-        return self[self[PRJ_REF].st_index]
+        return self[SAMPLE_NAME_ATTR]
 
     # The __reduce__ function provides an interface for
     # correct object serialization with the pickle module.
