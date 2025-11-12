@@ -1021,7 +1021,6 @@ class Project(MutableMapping):
 
         :param Iterable[str] sample_names: sample names to remove
         """
-        sample_names = [sample_names] if isinstance(sample_names, str) else sample_names
         samples_keep = [
             s for s in self.samples if s[self.sample_name_colname] not in sample_names
         ]
