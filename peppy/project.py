@@ -1453,6 +1453,11 @@ class Project(MutableMapping):
         self[CONFIG_KEY][NAME_KEY] = str(value)
 
     def __setitem__(self, key, value):
+        """Set the value for the given key in the project data.
+    
+        :param hashable key: key to set
+        :param object value: value to associate with key
+        """
         self._project_data[key] = value
 
     def __getitem__(self, item):
