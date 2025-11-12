@@ -622,9 +622,6 @@ class Project(MutableMapping):
                         s.update({attr: val})
 
     def attr_synonyms(self):
-        """
-        Copy attribute values for all samples to a new one
-        """
         if self._modifier_exists(DUPLICATED_KEY):
             synonyms = self[CONFIG_KEY][SAMPLE_MODS_KEY][DUPLICATED_KEY]
             _LOGGER.debug(f"Applying synonyms: {synonyms}")
@@ -641,6 +638,9 @@ class Project(MutableMapping):
                         _LOGGER.warning(
                             f"The sample attribute to duplicate not found: {attr}"
                         )
+        """
+        Copy attribute values for all samples to a new one
+        """
 
     def _assert_samples_have_names(self):
         """
