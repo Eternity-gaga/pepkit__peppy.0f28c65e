@@ -763,6 +763,8 @@ class Project(MutableMapping):
             attribute_values = []
             for sample in duplicated_samples:
                 attribute_value_for_sample = sample.get(attr, "")
+                if isinstance(attribute_value_for_sample, list):
+                    attribute_value_for_sample = attribute_value_for_sample[0]
                 attribute_values.append(attribute_value_for_sample)
 
             merged_attributes[attr] = list(flatten(attribute_values))
