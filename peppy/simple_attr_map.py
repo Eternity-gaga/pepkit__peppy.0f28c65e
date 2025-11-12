@@ -38,7 +38,8 @@ class SimpleAttMap(MutableMapping):
         del self[key]
 
     def __setattr__(self, item, value):
-        self._mapped_attr[item] = value
+        if item in self._mapped_attr:
+            self._mapped_attr[item] = value
 
     def __getattr__(self, item):
         try:
