@@ -324,29 +324,6 @@ class Project(MutableMapping):
         :param Literal orient: orientation of the returned df
         :return dict: a dictionary representation of the Project object
         """
-        if extended:
-            if self[SUBSAMPLE_DF_KEY] is not None:
-                sub_df = [
-                    sub_a.to_dict(orient=orient) for sub_a in self[SUBSAMPLE_DF_KEY]
-                ]
-            else:
-                sub_df = None
-
-            if not self.get(ORIGINAL_CONFIG_KEY):
-                self[ORIGINAL_CONFIG_KEY] = self[CONFIG_KEY]
-            try:
-                self[ORIGINAL_CONFIG_KEY][NAME_KEY] = self.name
-            except NotImplementedError:
-                self[ORIGINAL_CONFIG_KEY][NAME_KEY] = "unnamed"
-            self[ORIGINAL_CONFIG_KEY][DESC_KEY] = self.description
-            p_dict = {
-                SAMPLE_RAW_DICT_KEY: self[SAMPLE_DF_KEY].to_dict(orient=orient),
-                CONFIG_KEY: dict(self[ORIGINAL_CONFIG_KEY]),
-                SUBSAMPLE_RAW_LIST_KEY: sub_df,
-            }
-        else:
-            p_dict = self.config.copy()
-            p_dict["_samples"] = [s.to_dict() for s in self.samples]
 
         return p_dict
 
