@@ -1073,21 +1073,14 @@ class Project(MutableMapping):
         :raise InvalidConfigFileException: if description is not of class
             coercible to string
         """
-        if CONFIG_KEY not in self:
-            return
-        if DESC_KEY in self[CONFIG_KEY]:
-            desc_str = str(self[CONFIG_KEY][DESC_KEY])
-            if not isinstance(desc_str, str):
-                try:
-                    desc_str = str(desc_str)
-                except Exception as e:
-                    raise InvalidConfigFileException(
-                        "Could not convert the specified Project description "
-                        "({}) to string. Caught exception: {}".format(
-                            desc_str, getattr(e, "message", repr(e))
-                        )
-                    )
-            return desc_str
+        if CONFIG_KEY not in self or DESC_KEY not in self[CONFIG_KEY]:
+            return None
+        try:
+            return str(self[CONFIG_KEY][DESC_KEY])
+        except (TypeError, ValueError):
+            raise InvalidConfigFileException(
+                f"Project description is not coercible to string: {self[CONFIG_KEY][DESC_KEY]}"
+            )
 
     def __str__(self):
         """Representation in interpreter."""
