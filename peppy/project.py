@@ -325,6 +325,9 @@ class Project(MutableMapping):
         :return dict: a dictionary representation of the Project object
         """
         if extended:
+            p_dict = self.config.copy()
+            p_dict["_samples"] = [s.to_dict() for s in self.samples]
+        else:
             if self[SUBSAMPLE_DF_KEY] is not None:
                 sub_df = [
                     sub_a.to_dict(orient=orient) for sub_a in self[SUBSAMPLE_DF_KEY]
@@ -344,9 +347,6 @@ class Project(MutableMapping):
                 CONFIG_KEY: dict(self[ORIGINAL_CONFIG_KEY]),
                 SUBSAMPLE_RAW_LIST_KEY: sub_df,
             }
-        else:
-            p_dict = self.config.copy()
-            p_dict["_samples"] = [s.to_dict() for s in self.samples]
 
         return p_dict
 
