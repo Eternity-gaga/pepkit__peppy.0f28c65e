@@ -990,14 +990,6 @@ class Project(MutableMapping):
         :raise NotImplementedError: if this call is made on a project not
             created from a config file
         """
-        if ACTIVE_AMENDMENTS_KEY not in self or self[ACTIVE_AMENDMENTS_KEY] is None:
-            _LOGGER.warning("No amendments have been activated.")
-            return self
-        if not self[CONFIG_FILE_KEY]:
-            raise NotImplementedError(
-                "amendments deactivation isn't supported on a project that "
-                "lacks a config file."
-            )
         self._reinit()
         return self
 
