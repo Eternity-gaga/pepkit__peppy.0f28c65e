@@ -1463,7 +1463,7 @@ class Project(MutableMapping):
         :return object: value mapped to given key, if available
         :raise KeyError: if the requested key is unmapped.
         """
-        return self._project_data[item]
+        return self._project_data.get(item)
 
     def __iter__(self):
         return iter(self._project_data)
