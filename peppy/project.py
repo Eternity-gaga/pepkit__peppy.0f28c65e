@@ -860,49 +860,34 @@ class Project(MutableMapping):
         """
         if not self._modifier_exists(IMPLIED_KEY):
             return
+    
         implications = self[CONFIG_KEY][SAMPLE_MODS_KEY][IMPLIED_KEY]
-        if not isinstance(implications, list):
-            raise InvalidConfigFileException(
-                f"{SAMPLE_MODS_KEY}.{IMPLIED_KEY} has to be a list of key-value pairs"
-            )
-        _LOGGER.debug(f"Sample attribute implications: {implications}")
-        for implication in implications:
-            if not all([key in implication for key in IMPLIED_COND_KEYS]):
-                raise InvalidConfigFileException(
-                    f"{SAMPLE_MODS_KEY}.{IMPLIED_KEY} section is invalid: {implication}"
-                )
+        _LOGGER.debug(f"Applying implications: {implications}")
+    
         for sample in track(
             self.samples,
-            description="Implying sample attributes",
+            description="Applying implied sample attributes",
             disable=not (self.is_sample_table_large and self.progressbar),
             console=Console(file=sys.stderr),
         ):
             for implication in implications:
-                implier_attrs = list(implication[IMPLIED_IF_KEY].keys())
-                implied_attrs = list(implication[IMPLIED_THEN_KEY].keys())
-                _LOGGER.debug(f"Setting Sample attributes implied by '{implier_attrs}'")
-                for implier_attr in implier_attrs:
-                    implier_val = implication[IMPLIED_IF_KEY][implier_attr]
-                    if implier_attr not in sample:
-                        _LOGGER.debug(
-                            f"Sample lacks implier attr ({implier_attr}), skipping:"
-                        )
-                        break
-                    sample_val = sample[implier_attr]
-                    if sample_val not in implier_val:
-                        _LOGGER.debug(
-                            "Sample attr value does not match any of implier "
-                            f"requirements ({sample_val} not in {implier_val}), skipping"
-                        )
-                        break
-                else:
-                    # only executed if the inner loop did NOT break
-                    for implied_attr in implied_attrs:
-                        imp_val = implication[IMPLIED_THEN_KEY][implied_attr]
-                        _LOGGER.debug(
-                            f"Setting implied attr: '{implied_attr}={imp_val}'"
-                        )
-                        sample.__setitem__(implied_attr, imp_val)
+                if_conditions = implication[IMPLIED_IF_KEY]
+                then_implications = implication[IMPLIED_THEN_KEY]
+            
+                # Check if all if conditions are met
+                conditions_met = all(
+                    sample.get(cond_key) == cond_value
+                    for cond_key, cond_value in if_conditions.items()
+                )
+            
+                if conditions_met:
+                    _LOGGER.debug(
+                        f"Conditions met for sample '{sample[self.st_index]}': {if_conditions}. "
+                        f"Applying implications: {then_implications}"
+                    )
+                    for attr, value in then_implications.items():
+                        if attr not in sample:
+                            sample[attr] = value
 
     def attr_derive(self, attrs=None):
         """
