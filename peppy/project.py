@@ -1002,11 +1002,6 @@ class Project(MutableMapping):
         return self
 
     def add_samples(self, samples):
-        """
-        Add list of Sample objects
-
-        :param peppy.Sample | Iterable[peppy.Sample] samples: samples to add
-        """
         samples = [samples] if isinstance(samples, Sample) else samples
         for sample in samples:
             if not isinstance(sample, Sample):
@@ -1014,6 +1009,11 @@ class Project(MutableMapping):
                 continue
             self._samples.append(sample)
             self[SAMPLE_EDIT_FLAG_KEY] = True
+        """
+        Add list of Sample objects
+
+        :param peppy.Sample | Iterable[peppy.Sample] samples: samples to add
+        """
 
     def remove_samples(self, sample_names):
         """
