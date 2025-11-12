@@ -199,7 +199,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
