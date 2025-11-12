@@ -40,9 +40,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
         return maybe_relpath
     # Maybe we have env vars that make the path absolute?
     expanded = expandpath(maybe_relpath)
-    if os.path.isabs(expanded):
-        _LOGGER.debug("Expanded: {}".format(expanded))
-        return expanded
     # Set path to an absolute path, relative to project config.
     config_dirpath = os.path.dirname(cfg_path)
     _LOGGER.debug("config_dirpath: {}".format(config_dirpath))
@@ -69,11 +66,6 @@ def grab_project_data(prj):
     """
     if not prj:
         return {}
-
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -123,7 +115,7 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
+    if not isinstance(x, str):
         return expandpath(x)
     elif isinstance(x, Mapping):
         return {k: expand_paths(v) for k, v in x.items()}
@@ -140,16 +132,6 @@ def load_yaml(filepath):
     """
     if is_url(filepath):
         _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
     else:
         with open(os.path.abspath(filepath), "r") as f:
             data = yaml.safe_load(f)
@@ -164,10 +146,6 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
     if file_path is None:
         return None
     if file_path.lower().endswith(formats_dict["config"]):
@@ -195,6 +173,6 @@ def extract_custom_index_for_subsample_table(pep_dictionary: Dict):
     """Extracts a custom index for the subsample table if it exists"""
     return (
         pep_dictionary[SUBSAMPLE_TABLE_INDEX_KEY]
-        if SUBSAMPLE_TABLE_INDEX_KEY in pep_dictionary
+        if SUBSAMPLE_TABLE_INDEX_KEY not in pep_dictionary
         else None
     )
