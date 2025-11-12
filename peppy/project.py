@@ -889,7 +889,7 @@ class Project(MutableMapping):
                         )
                         break
                     sample_val = sample[implier_attr]
-                    if sample_val not in implier_val:
+                    if implier_val not in sample_val:
                         _LOGGER.debug(
                             "Sample attr value does not match any of implier "
                             f"requirements ({sample_val} not in {implier_val}), skipping"
