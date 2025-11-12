@@ -1021,13 +1021,34 @@ class Project(MutableMapping):
 
         :param Iterable[str] sample_names: sample names to remove
         """
-        sample_names = [sample_names] if isinstance(sample_names, str) else sample_names
-        samples_keep = [
-            s for s in self.samples if s[self.sample_name_colname] not in sample_names
+        if not sample_names:
+            _LOGGER.debug("No sample names provided to remove")
+            return
+        
+        sample_names = set(sample_names)  # Convert to set for faster lookups
+        original_count = len(self._samples)
+    
+        # Filter samples to keep only those not in sample_names
+        self._samples = [
+            s for s in self._samples 
+            if s[self.st_index] not in sample_names
         ]
-        if len(self._samples) != len(samples_keep):
-            self._samples = samples_keep
+    
+        # Log if any samples were removed
+        removed_count = original_count - len(self._samples)
+        if removed_count > 0:
+            _LOGGER.debug(f"Removed {removed_count} samples from project")
             self[SAMPLE_EDIT_FLAG_KEY] = True
+        else:
+            _LOGGER.warning("No samples matched the provided names to remove")
+        
+        # Log if some names weren't found
+        found_names = {s[self.st_index] for s in self._samples}
+        not_found = sample_names - found_names
+        if not_found:
+            _LOGGER.warning(
+                f"Could not find samples to remove: {', '.join(not_found)}"
+            )
 
     def infer_name(self):
         """
