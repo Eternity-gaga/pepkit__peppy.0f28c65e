@@ -253,11 +253,6 @@ class Sample(SimpleAttMap):
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
