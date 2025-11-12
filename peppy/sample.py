@@ -368,7 +368,7 @@ class Sample(SimpleAttMap):
                 attrs += "\n\n...".ljust(maxlen) + f"(showing first {max_attr})"
                 break
             counter += 1
-        return head + "\n" + attrs
+        return head + attrs
 
     def __repr__(self):
         return str(self)
