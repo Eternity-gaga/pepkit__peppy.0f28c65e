@@ -1228,7 +1228,6 @@ class Project(MutableMapping):
 
         :return List[str]: names of the columns that consist of sample and subsample identifiers
         """
-        # this property is used solely for documentation purposes
         return self.sst_index
 
     @property
