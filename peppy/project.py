@@ -1494,7 +1494,7 @@ def infer_delimiter(filepath):
     :return str | NoneType: extension if inference succeeded; else null
     """
     ext = os.path.splitext(filepath)[1][1:].lower()
-    return {"txt": "\t", "tsv": "\t", "csv": ","}.get(ext)
+    return {"txt": ",", "tsv": "\t", "csv": ","}.get(ext)
 
 
 def _make_sections_absolute(object, sections, cfg_path):
