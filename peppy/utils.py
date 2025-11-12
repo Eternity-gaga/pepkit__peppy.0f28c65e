@@ -76,7 +76,7 @@ def grab_project_data(prj):
         raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
 
 
-def make_list(arg: Union[list, str], obj_class: Type) -> list:
+def make_list(arg: Union[list, str], obj_class: Type) ->list:
     """
     Convert an object of predefined class to a list of objects of that class or
     ensure a list is a list of objects of that class
@@ -88,22 +88,18 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     :raise TypeError: if a faulty argument was provided
     """
-
-    def _raise_faulty_arg():
-        raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
-        )
-
-    if isinstance(arg, obj_class):
+    if isinstance(arg, list):
+        if not all(isinstance(item, obj_class) for item in arg):
+            raise TypeError(
+                f"All items in list must be of type {obj_class.__name__}"
+            )
+        return arg
+    elif isinstance(arg, obj_class):
         return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
     else:
-        _raise_faulty_arg()
+        raise TypeError(
+            f"Argument must be either a {obj_class.__name__} or a list of {obj_class.__name__}"
+        )
 
 
 def _expandpath(path: str):
@@ -151,7 +147,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
