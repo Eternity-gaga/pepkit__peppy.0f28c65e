@@ -135,9 +135,8 @@ class Sample(SimpleAttMap):
             serial.update({"prj": grab_project_data(self[PRJ_REF])})
         return serial
 
-    def to_yaml(
-        self, path: Optional[str] = None, add_prj_ref=False
-    ) -> Union[str, None]:
+    def to_yaml(self, path: Optional[str]=None, add_prj_ref=False) ->Union[str,
+        None]:
         """
         Serializes itself in YAML format. Writes to file if path is provided, else returns string representation.
 
@@ -147,27 +146,14 @@ class Sample(SimpleAttMap):
             Sample object should be included in the YAML representation
         :return str | None: returns string representation of sample yaml or None
         """
-        serial = self.to_dict(add_prj_ref=add_prj_ref)
-        if path:
-            path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
-        else:
-            yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
-            return yaml_data
+        data = self.to_dict(add_prj_ref=add_prj_ref)
+        yaml_str = yaml.safe_dump(data, default_flow_style=False)
+    
+        if path is not None:
+            with open(path, 'w') as f:
+                f.write(yaml_str)
+            return None
+        return yaml_str
 
     def derive_attribute(self, data_sources, attr_name):
         """
@@ -199,7 +185,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -260,7 +246,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            return outputs if len(outputs) > 0 else outputs[0]
 
         if not data_sources:
             return None
