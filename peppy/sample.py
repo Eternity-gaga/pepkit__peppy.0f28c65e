@@ -248,19 +248,21 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            if isinstance(patterns, str):
+                patterns = [patterns]
+    
+            expanded = []
+            for pattern in patterns:
+                matches = glob.glob(pattern)
+                if not matches:
+                    # If no matches, keep the original pattern
+                    expanded.append(pattern)
+                else:
+                    expanded.extend(matches)
+    
+            if len(expanded) == 1:
+                return expanded[0]
+            return expanded
 
         if not data_sources:
             return None
