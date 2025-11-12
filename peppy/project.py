@@ -385,26 +385,33 @@ class Project(MutableMapping):
         :param str | Iterable[str] index: name of the columns to set the index to
         :return pandas.DataFrame: a data frame with current samples attributes
         """
-        if initial and not self._modifier_exists():
-            # if the sample table is generated for the first time
-            # (there is no chance of manual sample edits)
-            # and no sample_modifiers section is defined in the config,
-            # then we can simply reuse the previously read anno sheet.
-            if SAMPLE_DF_KEY in self:
-                df = self[SAMPLE_DF_KEY]
+        if not self.samples:
+            return pd.DataFrame()
+    
+        # Get all non-private attributes from samples
+        data = []
+        for sample in self.samples:
+            sample_dict = {
+                k: v for k, v in sample.items() 
+                if not k.startswith('_')  # Exclude private attributes
+            }
+            data.append(sample_dict)
+    
+        # Create DataFrame
+        df = pd.DataFrame(data)
+    
+        # Set index if specified and column exists
+        if index is not None:
+            if isinstance(index, str):
+                index = [index]
+            # Only set index if all columns exist
+            if all(col in df.columns for col in index):
+                df.set_index(index, inplace=True)
             else:
-                df = pd.DataFrame()
-        else:
-            df = pd.DataFrame.from_dict([s.to_dict() for s in self.samples])
-        index = [index] if isinstance(index, str) else index
-        if not all([i in df.columns for i in index]):
-            _LOGGER.debug(
-                f"Could not set {CFG_SAMPLE_TABLE_KEY} index. At least one of the "
-                f"requested columns does not exist: {index}"
-            )
-            return df
-        _LOGGER.debug(f"Setting sample_table index to: {index}")
-        df.set_index(keys=index, drop=False, inplace=True)
+                _LOGGER.debug(
+                    f"Could not set index to {index}. Not all columns exist in sample data."
+                )
+    
         return df
 
     def parse_config_file(
