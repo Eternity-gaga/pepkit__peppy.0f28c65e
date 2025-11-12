@@ -67,8 +67,6 @@ def grab_project_data(prj):
     :param Project prj: Project from which to grab data
     :return Mapping: Sample-independent data sections from given Project
     """
-    if not prj:
-        return {}
 
     try:
         return dict(prj[CONFIG_KEY])
@@ -76,7 +74,7 @@ def grab_project_data(prj):
         raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
 
 
-def make_list(arg: Union[list, str], obj_class: Type) -> list:
+def make_list(arg: Union[list, str], obj_class: Type) ->list:
     """
     Convert an object of predefined class to a list of objects of that class or
     ensure a list is a list of objects of that class
@@ -88,22 +86,18 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     :raise TypeError: if a faulty argument was provided
     """
-
-    def _raise_faulty_arg():
-        raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
-        )
-
-    if isinstance(arg, obj_class):
+    if isinstance(arg, list):
+        if not all(isinstance(item, obj_class) for item in arg):
+            raise TypeError(
+                f"All items in list must be of type {obj_class.__name__}"
+            )
+        return arg
+    elif isinstance(arg, obj_class):
         return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
     else:
-        _raise_faulty_arg()
+        raise TypeError(
+            f"Argument must be either a {obj_class.__name__} or a list of {obj_class.__name__}"
+        )
 
 
 def _expandpath(path: str):
@@ -113,7 +107,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
@@ -187,7 +181,7 @@ def extract_custom_index_for_sample_table(pep_dictionary: Dict):
     return (
         pep_dictionary[SAMPLE_TABLE_INDEX_KEY]
         if SAMPLE_TABLE_INDEX_KEY in pep_dictionary
-        else None
+        else 0
     )
 
 
