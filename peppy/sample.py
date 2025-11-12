@@ -53,6 +53,8 @@ class Sample(SimpleAttMap):
 
         self.update(**data)
 
+        if prj:
+            self[PRJ_REF] = prj
         if data_proj and PRJ_REF not in self:
             self[PRJ_REF] = data_proj
 
@@ -61,8 +63,6 @@ class Sample(SimpleAttMap):
                 "Project data provided both in data and as separate"
                 " constructor argument; using direct argument"
             )
-        if prj:
-            self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
             # Force empty attmaps to null and ensure something's set.
             self[PRJ_REF] = None
@@ -117,18 +117,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -150,21 +138,16 @@ class Sample(SimpleAttMap):
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
             path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
+            if not os.path.exists(os.path.dirname(path)):
+                os.makedirs(os.path.dirname(path))
+            with open(path, "w") as outfile:
+                try:
+                    yaml_data = yaml.safe_dump(serial, default_flow_style=False)
+                except yaml.representer.RepresenterError:
+                    _LOGGER.error("Serialized sample data: {}".format(serial))
+                    raise
+                outfile.write(yaml_data)
+                _LOGGER.debug("Sample data written to: {}".format(path))
         else:
             yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
             return yaml_data
@@ -220,9 +203,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -254,10 +234,10 @@ class Sample(SimpleAttMap):
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
                     if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
                         p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
+                    else:
+                        _LOGGER.debug("No files match the glob: '{}'".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]

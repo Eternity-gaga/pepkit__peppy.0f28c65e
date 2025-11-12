@@ -25,7 +25,6 @@ class PeppyError(Exception):
 
 class IllegalStateException(PeppyError):
     """Occurrence of some illogical/prohibited state within an object."""
-
     pass
 
 
