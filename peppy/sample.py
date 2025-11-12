@@ -32,7 +32,7 @@ class SafeDict(dict):
 
 
 @copy
-class Sample(SimpleAttMap):
+class Sample():
     """
     Class to model Samples based on a pandas Series.
 
