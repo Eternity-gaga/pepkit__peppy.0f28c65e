@@ -990,15 +990,22 @@ class Project(MutableMapping):
         :raise NotImplementedError: if this call is made on a project not
             created from a config file
         """
-        if ACTIVE_AMENDMENTS_KEY not in self or self[ACTIVE_AMENDMENTS_KEY] is None:
-            _LOGGER.warning("No amendments have been activated.")
-            return self
         if not self[CONFIG_FILE_KEY]:
             raise NotImplementedError(
-                "amendments deactivation isn't supported on a project that "
-                "lacks a config file."
+                "amendment deactivation isn't supported on a project not "
+                "created from a config file"
             )
-        self._reinit()
+        prev = [(k, v) for k, v in self.items() if not k.startswith("_")]
+        conf_file = self[CONFIG_FILE_KEY]
+        self.__init__(cfg=conf_file)
+        for k, v in prev:
+            if k.startswith("_"):
+                continue
+            if k not in self or (self.is_null(k) and v is not None):
+                _LOGGER.debug("Restoring {}: {}".format(k, v))
+                self[k] = v
+        if ACTIVE_AMENDMENTS_KEY in self:
+            del self[ACTIVE_AMENDMENTS_KEY]
         return self
 
     def add_samples(self, samples):
