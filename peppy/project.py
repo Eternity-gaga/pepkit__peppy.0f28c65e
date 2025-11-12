@@ -921,12 +921,6 @@ class Project(MutableMapping):
             console=Console(file=sys.stderr),
         ):
             for attr in derivations:
-                if attr not in sample:
-                    _LOGGER.debug(f"sample lacks '{attr}' attribute")
-                    continue
-                elif attr in sample._derived_cols_done:
-                    _LOGGER.debug(f"'{attr}' has been derived")
-                    continue
                 _LOGGER.debug(
                     f"Deriving '{attr}' attribute for '{sample[self.st_index]}'"
                 )
