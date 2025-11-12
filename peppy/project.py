@@ -1506,8 +1506,6 @@ def _make_sections_absolute(object, sections, cfg_path):
                 "No '{}' section in configuration file: {}".format(key, cfg_path)
             )
             continue
-        if relpath is None:
-            continue
         _LOGGER.debug("Ensuring absolute path for '{}'".format(relpath))
         # Parsed from YAML, so small space of possible datatypes
         if isinstance(relpath, list):
