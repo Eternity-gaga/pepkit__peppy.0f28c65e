@@ -341,10 +341,6 @@ class Sample(SimpleAttMap):
             return ""
         head = "Sample"
         try:
-            head += f" '{self[SAMPLE_NAME_ATTR]}'"
-        except KeyError:
-            pass
-        try:
             prj_cfg = self[PRJ_REF][CONFIG_FILE_KEY]
         except (KeyError, TypeError):
             pass
