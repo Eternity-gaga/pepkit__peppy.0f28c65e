@@ -57,10 +57,12 @@ class MissingAmendmentError(PeppyError):
         :param str amendment: the requested (and missing) amendment
         :param Iterable[str] defined: collection of names of defined amendment
         """
-        msg = "Amendment '{}' not found".format(amendment)
-        if isinstance(defined, Iterable):
-            ctx = "defined amendments(s): {}".format(", ".join(map(str, defined)))
-            msg = "{}; {}".format(msg, ctx)
+        """TODO: Implement this function"""
+        self.amendment = amendment
+        self.defined = defined
+        msg = f"Requested amendment '{amendment}' is not defined"
+        if defined:
+            msg += f". Available amendments: {', '.join(defined)}"
         super(MissingAmendmentError, self).__init__(msg)
 
 
