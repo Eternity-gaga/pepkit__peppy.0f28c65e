@@ -1299,7 +1299,7 @@ class Project(MutableMapping):
         new_levels = []
         current_levels = getattr(subsample_table.index, "levels", [])
 
-        for index in current_levels:
+        for index in current_levels[1:]:
             new_levels.append(index.astype(str))
 
         if current_levels:
