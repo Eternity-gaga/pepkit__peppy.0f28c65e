@@ -1466,6 +1466,7 @@ class Project(MutableMapping):
         return self._project_data[item]
 
     def __iter__(self):
+        """Return an iterator over the project data keys."""
         return iter(self._project_data)
 
     def __len__(self):
