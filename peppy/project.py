@@ -1453,7 +1453,8 @@ class Project(MutableMapping):
         self[CONFIG_KEY][NAME_KEY] = str(value)
 
     def __setitem__(self, key, value):
-        self._project_data[key] = value
+        if key not in self._project_data:
+            self._project_data[key] = value
 
     def __getitem__(self, item):
         """
