@@ -1287,7 +1287,6 @@ class Project(MutableMapping):
                 return subsample_table
             subsample_table.set_index(keys=self.sst_index, drop=False, inplace=True)
             _LOGGER.info("Setting subsample_table index to: {}".format(self.sst_index))
-            subsample_table.index = self._fix_subsample_table_index(subsample_table)
         return (
             subsample_dataframes_array
             if len(subsample_dataframes_array) > 1
