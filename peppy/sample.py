@@ -324,13 +324,22 @@ class Sample(SimpleAttMap):
     # The __reduce__ function provides an interface for
     # correct object serialization with the pickle module.
     def __reduce__(self):
-        return (
-            self.__class__,
-            (pd.Series(self.to_dict()),),
-            # (None, {}),
-            # iter([]),
-            # iter({PRJ_REF: self[PRJ_REF]}.items()),
-        )
+        """Provide pickle serialization support for Sample objects.
+    
+        Returns:
+            tuple: A tuple containing:
+                - The class object
+                - Constructor arguments (as a tuple)
+                - The object's state
+        """
+        # Create a Series from the sample data (excluding project reference)
+        sample_data = {k: v for k, v in self.items() if k != PRJ_REF}
+        series = pd.Series(sample_data)
+    
+        # Get parent class's state
+        state = super(Sample, self).__reduce__()[2]
+    
+        return (self.__class__, (series, None), state)
 
     def __len__(self):
         return len(self.to_dict())
