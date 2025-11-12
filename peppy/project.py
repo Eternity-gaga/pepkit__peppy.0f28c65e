@@ -1271,28 +1271,24 @@ class Project(MutableMapping):
 
         :return pandas.DataFrame: a data frame with subsample attributes
         """
-
-        if not self[SUBSAMPLE_DF_KEY]:
+        if SUBSAMPLE_DF_KEY not in self or self[SUBSAMPLE_DF_KEY] is None:
+            _LOGGER.debug("No subsamples are defined")
             return None
-
-        subsample_dataframes_array = make_list(self[SUBSAMPLE_DF_KEY], pd.DataFrame)
-        for subsample_table in subsample_dataframes_array:
-            if not all([i in subsample_table.columns for i in self.sst_index]):
-                _LOGGER.info(
-                    "Could not set {} index. At least one of the"
-                    " requested columns does not exist: {}".format(
-                        CFG_SUBSAMPLE_TABLE_KEY, self.sst_index
-                    )
-                )
-                return subsample_table
-            subsample_table.set_index(keys=self.sst_index, drop=False, inplace=True)
-            _LOGGER.info("Setting subsample_table index to: {}".format(self.sst_index))
-            subsample_table.index = self._fix_subsample_table_index(subsample_table)
-        return (
-            subsample_dataframes_array
-            if len(subsample_dataframes_array) > 1
-            else subsample_dataframes_array[0]
-        )
+    
+        # Concatenate all subsample tables
+        subsample_df = pd.concat(self[SUBSAMPLE_DF_KEY])
+    
+        # Set the index if specified columns exist
+        if all(col in subsample_df.columns for col in self.sst_index):
+            subsample_df.set_index(keys=self.sst_index, drop=False, inplace=True)
+            _LOGGER.debug(f"Setting subsample_table index to: {self.sst_index}")
+        else:
+            _LOGGER.debug(
+                f"Could not set {CFG_SUBSAMPLE_TABLE_KEY} index. "
+                f"At least one of the requested columns does not exist: {self.sst_index}"
+            )
+    
+        return subsample_df
 
     @staticmethod
     def _fix_subsample_table_index(subsample_table):
