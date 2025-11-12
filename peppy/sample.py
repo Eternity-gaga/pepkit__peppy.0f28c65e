@@ -53,6 +53,8 @@ class Sample(SimpleAttMap):
 
         self.update(**data)
 
+        if prj:
+            self[PRJ_REF] = prj
         if data_proj and PRJ_REF not in self:
             self[PRJ_REF] = data_proj
 
@@ -61,8 +63,6 @@ class Sample(SimpleAttMap):
                 "Project data provided both in data and as separate"
                 " constructor argument; using direct argument"
             )
-        if prj:
-            self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
             # Force empty attmaps to null and ensure something's set.
             self[PRJ_REF] = None
