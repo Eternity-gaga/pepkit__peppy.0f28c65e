@@ -147,7 +147,7 @@ class Project(MutableMapping):
         # 2. config specified (already set as Project attrs if config exists)
         # 3. defaults
         self.st_index = (
-            sample_table_index or getattr(self, "st_index", None) or SAMPLE_NAME_ATTR
+            sample_table_index or getattr(self, "st_index", None) or SUBSAMPLE_NAME_ATTR
         )
 
         self.sst_index = (
