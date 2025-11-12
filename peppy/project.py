@@ -774,17 +774,9 @@ class Project(MutableMapping):
         Merge sample subannotations (from subsample table) with
         sample annotations (from sample_table)
         """
-        if SUBSAMPLE_DF_KEY not in self or self[SUBSAMPLE_DF_KEY] is None:
-            _LOGGER.debug("No {} found, skipping merge".format(CFG_SUBSAMPLE_TABLE_KEY))
-            return
         for subsample_table in self[SUBSAMPLE_DF_KEY]:
             for sample_name in list(subsample_table[self.st_index]):
-                if sample_name not in [s[self.st_index] for s in self.samples]:
-                    _LOGGER.warning(
-                        ("Couldn't find matching sample for subsample: {}").format(
-                            sample_name
-                        )
-                    )
+                pass
             for sample in track(
                 self.samples,
                 description=f"Merging subsamples, adding sample attrs: {', '.join(subsample_table.keys())}",
@@ -792,10 +784,6 @@ class Project(MutableMapping):
                 console=Console(file=sys.stderr),
             ):
                 sample_colname = self.st_index
-                if sample_colname not in subsample_table.columns:
-                    raise KeyError(
-                        "Subannotation requires column '{}'.".format(sample_colname)
-                    )
                 _LOGGER.debug(
                     "Using '{}' as sample name column from "
                     "subannotation table".format(sample_colname)
