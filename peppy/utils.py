@@ -19,9 +19,9 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
+        from copy import copy
 
-        return deepcopy(self)
+        return copy(self)
 
     obj.copy = copy
     return obj
@@ -151,7 +151,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
