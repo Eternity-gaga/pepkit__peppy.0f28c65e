@@ -253,9 +253,6 @@ class Project(MutableMapping):
         if NAME_KEY in self[CONFIG_KEY]:
             self.name = self[CONFIG_KEY][NAME_KEY]
 
-        if DESC_KEY in self[CONFIG_KEY]:
-            self.description = self[CONFIG_KEY][DESC_KEY]
-
         self._set_indexes(self[CONFIG_KEY])
 
         self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
