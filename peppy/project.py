@@ -542,24 +542,23 @@ class Project(MutableMapping):
         """
         Perform any sample modifications defined in the config.
         """
-        if self._modifier_exists():
-            # check for unrecognizable modification keys
-            mod_diff = set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys()) - set(
-                SAMPLE_MODIFIERS
+        mod_diff = set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys()) - set(
+            SAMPLE_MODIFIERS
+        )
+        if len(mod_diff) > 0:
+            _LOGGER.warning(
+                f"Config '{SAMPLE_MODS_KEY}' section contains unrecognized "
+                f"subsections: {mod_diff}"
             )
-            if len(mod_diff) > 0:
-                _LOGGER.warning(
-                    f"Config '{SAMPLE_MODS_KEY}' section contains unrecognized "
-                    f"subsections: {mod_diff}"
-                )
-        self.attr_remove()
-        self.attr_constants()
-        self.attr_synonyms()
-        self.attr_imply()
-        self._assert_samples_have_names()
-        self._auto_merge_duplicated_names()
-        self.attr_merge()
-        self.attr_derive()
+        if self._modifier_exists():
+            self.attr_remove()
+            self.attr_constants()
+            self.attr_synonyms()
+            self.attr_imply()
+            self._assert_samples_have_names()
+            self._auto_merge_duplicated_names()
+            self.attr_merge()
+            self.attr_derive()
 
     def _modifier_exists(self, modifier_key=None):
         """
