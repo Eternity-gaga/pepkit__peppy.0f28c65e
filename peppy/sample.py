@@ -239,7 +239,7 @@ class Sample(SimpleAttMap):
             :param Mapping values: key-value pairs to pupulate string with
             :return str: populated string
             """
-            return Formatter().vformat(s, (), SafeDict(values))
+            return Formatter().vformat(s, (), SafeDict(values, missing=lambda key: key))
 
         def _glob_regex(patterns):
             """
