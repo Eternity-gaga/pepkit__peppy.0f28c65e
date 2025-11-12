@@ -64,14 +64,14 @@ class Sample(SimpleAttMap):
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
             prefix = "Project reference on a sample must be an instance of dict"
 
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
+        else:
+            # Force empty attmaps to null and ensure something's set.
+            self[PRJ_REF] = None
+            _LOGGER.debug("No project reference for sample")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
@@ -117,18 +117,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -254,10 +242,10 @@ class Sample(SimpleAttMap):
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
                     if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
                         p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
+                    else:
+                        _LOGGER.debug("No files match the glob: '{}'".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
