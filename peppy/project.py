@@ -1446,7 +1446,10 @@ class Project(MutableMapping):
 
     @property
     def name(self):
-        return self.infer_name()
+        try:
+            return self.infer_name()
+        except:
+            return "Unknown"
 
     @name.setter
     def name(self, value):
