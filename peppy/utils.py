@@ -38,8 +38,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
     if os.path.isabs(maybe_relpath) or is_url(maybe_relpath):
         _LOGGER.debug("Already absolute")
         return maybe_relpath
-    # Maybe we have env vars that make the path absolute?
-    expanded = expandpath(maybe_relpath)
     if os.path.isabs(expanded):
         _LOGGER.debug("Expanded: {}".format(expanded))
         return expanded
