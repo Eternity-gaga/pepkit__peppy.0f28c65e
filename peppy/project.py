@@ -976,7 +976,7 @@ class Project(MutableMapping):
         for k, v in prev:
             if k.startswith("_"):
                 continue
-            if k not in self or (self.is_null(k) and v is not None):
+            if k not in self or (self.is_null(k) and v is None):
                 _LOGGER.debug("Restoring {}: {}".format(k, v))
                 self[k] = v
         self[ACTIVE_AMENDMENTS_KEY] = amendments
