@@ -80,16 +80,15 @@ class CSVTableParser(TableParser):
     Parser for CSV sample tables
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str) ->None:
         super().__init__(path, ["csv"])
 
-    def parse(self) -> pd.DataFrame:
+    def parse(self) ->pd.DataFrame:
         """
         Parse the sample table
         """
         self.validate_path()
-        self._table = pd.read_csv(self.path, **self._pandas_kwargs)
-        self._table = self._table.where(pd.notnull(self._table), None)
+        self._table = pd.read_csv(self.path, sep=",", **self._pandas_kwargs)
         return self.table
 
 
