@@ -27,7 +27,7 @@ class TableParser:
         }
 
     @property
-    def path(self) -> str:
+    def path(self) ->str:
         """
         Return the path to the sample table
         """
