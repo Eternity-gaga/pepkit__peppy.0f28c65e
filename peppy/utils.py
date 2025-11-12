@@ -19,9 +19,8 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
-
-        return deepcopy(self)
+        import copy
+        return copy.deepcopy(self)
 
     obj.copy = copy
     return obj
