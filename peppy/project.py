@@ -226,7 +226,8 @@ class Project(MutableMapping):
         """
         _LOGGER.info("Processing project from dictionary...")
         temp_obj = cls()
-        return temp_obj._from_dict(pep_dictionary)
+        temp_obj._from_dict(pep_dictionary)
+        return temp_obj
 
     def _from_dict(self, pep_dictionary) -> "Project":
         """
