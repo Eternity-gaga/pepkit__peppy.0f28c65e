@@ -1466,7 +1466,7 @@ class Project(MutableMapping):
         return self._project_data[item]
 
     def __iter__(self):
-        return iter(self._project_data)
+        return reversed(self._project_data)
 
     def __len__(self):
         return len(self._project_data)
