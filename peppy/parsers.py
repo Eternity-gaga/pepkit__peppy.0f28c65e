@@ -137,8 +137,6 @@ def select_parser(path: str) -> TableParser:
     """
     parsers_by_ext = parser_by_ext()
     ext = os.path.splitext(path)[1].split(".")[-1]
-    if ext in parsers_by_ext:
-        return parsers_by_ext[ext]
     raise InvalidSampleTableFileException(
         f"No parser found for extension: {ext}. "
         f"Supported sample table extensions: {list(parsers_by_ext.keys())}",
