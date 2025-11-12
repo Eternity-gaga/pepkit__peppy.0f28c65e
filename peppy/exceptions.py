@@ -41,7 +41,7 @@ class InvalidSampleTableFileException(SampleTableFileException):
     pass
 
 
-class RemoteYAMLError(PeppyError):
+class RemoteYAMLError(Exception):
     """Remote YAML file cannot be accessed"""
 
     pass
