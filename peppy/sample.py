@@ -27,7 +27,9 @@ _LOGGER = getLogger(PKG_NAME)
 
 
 class SafeDict(dict):
+
     def __missing__(self, key):
+        """Return the missing key wrapped in curly braces to preserve the placeholder"""
         return "{" + key + "}"
 
 
@@ -45,12 +47,6 @@ class Sample(SimpleAttMap):
         data = dict(series)
         _LOGGER.debug("Sample data: {data}")
 
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
-
         self.update(**data)
 
         if data_proj and PRJ_REF not in self:
@@ -64,14 +60,14 @@ class Sample(SimpleAttMap):
         if prj:
             self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
             prefix = "Project reference on a sample must be an instance of dict"
 
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
+        else:
+            # Force empty attmaps to null and ensure something's set.
+            self[PRJ_REF] = None
+            _LOGGER.debug("No project reference for sample")
         self._derived_cols_done = []
         self._attributes = list(series.keys())
 
@@ -117,18 +113,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -199,7 +183,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -256,7 +240,6 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
@@ -333,7 +316,12 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        """Return the number of public attributes in the sample.
+    
+        Returns:
+            int: Number of public attributes (non-underscore-prefixed keys) in the sample.
+        """
+        return len([k for k in self.keys() if not k.startswith('_')])
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
@@ -379,7 +367,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return k == PRJ_REF or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
