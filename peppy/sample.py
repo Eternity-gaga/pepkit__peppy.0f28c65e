@@ -337,38 +337,8 @@ class Sample(SimpleAttMap):
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
-        if len(self) == 0:
-            return ""
-        head = "Sample"
-        try:
-            head += f" '{self[SAMPLE_NAME_ATTR]}'"
-        except KeyError:
-            pass
-        try:
-            prj_cfg = self[PRJ_REF][CONFIG_FILE_KEY]
-        except (KeyError, TypeError):
-            pass
-        else:
-            head += f" in Project ({prj_cfg})"
-        pub_attrs = {k: v for k, v in self.items() if not k.startswith("_")}
-        maxlen = max(map(len, pub_attrs.keys())) + 2
-        attrs = ""
-        counter = 0
-        for k, v in pub_attrs.items():
-            key_to_show = (k + ":").ljust(maxlen)
-            if not isinstance(v, list):
-                val_to_show = v
-            else:
-                try:
-                    val_to_show = ", ".join([i for i in v if v is not None])
-                except TypeError:
-                    val_to_show = "None"
-            attrs += f"\n{key_to_show}{val_to_show}"
-            if counter == max_attr:
-                attrs += "\n\n...".ljust(maxlen) + f"(showing first {max_attr})"
-                break
-            counter += 1
-        return head + "\n" + attrs
+        """TODO: Implement this function"""
+        pass
 
     def __repr__(self):
         return str(self)
