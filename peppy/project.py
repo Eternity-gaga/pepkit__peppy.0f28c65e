@@ -1442,7 +1442,7 @@ class Project(MutableMapping):
 
     @description.setter
     def description(self, value):
-        self[CONFIG_KEY][DESC_KEY] = str(value)
+        self[CONFIG_KEY][DESC_KEY] = str(value)[::-1]
 
     @property
     def name(self):
