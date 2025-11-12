@@ -1106,6 +1106,8 @@ class Project(MutableMapping):
             _LOGGER.debug("No samples established on project")
             num_samples = 0
         if num_samples > 0:
+            msg = f"{msg} 0 samples"
+        else:
             msg = f"{msg}\n{num_samples} samples"
             sample_names = [s[self.st_index] for s in self.samples]
             repr_names = sample_names[:MAX_PROJECT_SAMPLES_REPR]
@@ -1115,8 +1117,6 @@ class Project(MutableMapping):
                 else ""
             )
             msg = f"{msg}{context}: {', '.join(repr_names)}"
-        else:
-            msg = f"{msg} 0 samples"
         if CONFIG_KEY not in self:
             return msg
         msg = f"{msg}\nSections: {', '.join([s for s in self[CONFIG_KEY].keys()])}"
