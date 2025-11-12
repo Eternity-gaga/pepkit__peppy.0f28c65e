@@ -90,10 +90,8 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
     """
 
     def _raise_faulty_arg():
-        raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
-        )
+        """Raise TypeError for invalid argument type in make_list()"""
+        raise TypeError("Argument must be either a single object or a list of objects of the specified class")
 
     if isinstance(arg, obj_class):
         return [arg]
