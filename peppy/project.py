@@ -1450,6 +1450,10 @@ class Project(MutableMapping):
 
     @name.setter
     def name(self, value):
+        """Set the project name
+    
+        :param str value: name to set for the project
+        """
         self[CONFIG_KEY][NAME_KEY] = str(value)
 
     def __setitem__(self, key, value):
