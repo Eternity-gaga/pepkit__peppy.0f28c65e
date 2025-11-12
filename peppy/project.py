@@ -1125,7 +1125,7 @@ class Project(MutableMapping):
             and AMENDMENTS_KEY in self[CONFIG_KEY][PROJ_MODS_KEY]
         ):
             msg = f"{msg}\nAmendments: {', '.join(self[CONFIG_KEY][PROJ_MODS_KEY][AMENDMENTS_KEY].keys())}"
-        if self.amendments:
+        if self.amendments and ACTIVE_AMENDMENTS_KEY in self:
             msg = (
                 f"{msg}\nActivated amendments: {', '.join(self[ACTIVE_AMENDMENTS_KEY])}"
             )
