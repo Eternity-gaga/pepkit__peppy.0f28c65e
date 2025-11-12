@@ -164,22 +164,28 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
-    if file_path is None:
-        return None
-    if file_path.lower().endswith(formats_dict["config"]):
-        _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
+    if formats is None:
+        formats = {
+            "config": [".yaml", ".yml"],
+            "annotation": [".csv", ".tsv", ".txt"]
+        }
+    
+    # Get file extension in lowercase
+    _, ext = os.path.splitext(file_path)
+    ext = ext.lower()
+    
+    # Check if extension matches config formats
+    if ext in formats.get("config", []):
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
+    # Check if extension matches annotation formats
+    elif ext in formats.get("annotation", []):
         return False
-    raise ValueError(
-        f"File path '{file_path}' does not point to an annotation or config. "
-        f"Accepted extensions: {formats_dict}"
-    )
+    else:
+        raise ValueError(
+            f"File extension '{ext}' does not match any known config "
+            f"or annotation formats. Config formats: {formats['config']}, "
+            f"Annotation formats: {formats['annotation']}"
+        )
 
 
 def extract_custom_index_for_sample_table(pep_dictionary: Dict):

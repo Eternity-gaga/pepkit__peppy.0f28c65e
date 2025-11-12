@@ -47,7 +47,7 @@ class Sample(SimpleAttMap):
 
         # Attach Project reference
         try:
-            data_proj = data.pop(PRJ_REF)
+            pass
         except (AttributeError, KeyError):
             data_proj = None
 
@@ -73,7 +73,6 @@ class Sample(SimpleAttMap):
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
@@ -253,11 +252,6 @@ class Sample(SimpleAttMap):
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
