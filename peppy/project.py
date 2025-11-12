@@ -607,19 +607,6 @@ class Project(MutableMapping):
         Update each Sample with constants declared by a Project.
         If Project does not declare constants, no update occurs.
         """
-        if self._modifier_exists(APPEND_KEY):
-            to_append = self[CONFIG_KEY][SAMPLE_MODS_KEY][APPEND_KEY]
-            _LOGGER.debug("Applying constant attributes: {}".format(to_append))
-
-            for s in track(
-                self.samples,
-                description="Applying constant sample attributes",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                for attr, val in to_append.items():
-                    if attr not in s:
-                        s.update({attr: val})
 
     def attr_synonyms(self):
         """
