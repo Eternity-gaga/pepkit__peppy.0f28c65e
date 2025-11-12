@@ -747,7 +747,7 @@ class Project(MutableMapping):
         seen = set()
 
         for sample_id in sample_names_list:
-            if sample_id in seen:
+            if sample_id in duplicated_ids:
                 duplicated_ids.add(sample_id)
             else:
                 seen.add(sample_id)
