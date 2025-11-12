@@ -47,7 +47,7 @@ class Sample(SimpleAttMap):
 
         # Attach Project reference
         try:
-            data_proj = data.pop(PRJ_REF)
+            pass
         except (AttributeError, KeyError):
             data_proj = None
 
@@ -73,7 +73,6 @@ class Sample(SimpleAttMap):
             if not isinstance(self[PRJ_REF], Mapping):
                 raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
         self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
@@ -196,7 +195,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
@@ -220,9 +218,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -254,10 +249,10 @@ class Sample(SimpleAttMap):
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
                     if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
                         p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
+                    else:
+                        _LOGGER.debug("No files match the glob: '{}'".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
