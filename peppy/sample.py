@@ -40,40 +40,10 @@ class Sample(SimpleAttMap):
     """
 
     def __init__(self, series, prj=None):
-        super(Sample, self).__init__()
-
-        data = dict(series)
-        _LOGGER.debug("Sample data: {data}")
-
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
-
-        self.update(**data)
-
-        if data_proj and PRJ_REF not in self:
-            self[PRJ_REF] = data_proj
-
-        if PRJ_REF in self and prj:
-            _LOGGER.warning(
-                "Project data provided both in data and as separate"
-                " constructor argument; using direct argument"
-            )
-        if prj:
+        """TODO: Implement this function"""
+        super(Sample, self).__init__(series.to_dict())
+        if prj is not None:
             self[PRJ_REF] = prj
-        if not self.get(PRJ_REF):
-            # Force empty attmaps to null and ensure something's set.
-            self[PRJ_REF] = None
-            _LOGGER.debug("No project reference for sample")
-        else:
-            prefix = "Project reference on a sample must be an instance of dict"
-
-            if not isinstance(self[PRJ_REF], Mapping):
-                raise TypeError(f"{prefix}; got {type(self[PRJ_REF]).__name__}")
-        self._derived_cols_done = []
-        self._attributes = list(series.keys())
 
     def get_sheet_dict(self):
         """
