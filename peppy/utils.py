@@ -123,10 +123,6 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
     return x
 
 
