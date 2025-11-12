@@ -105,66 +105,49 @@ class Project(MutableMapping):
         samples = prj.samples
     """
 
-    def __init__(
-        self,
-        cfg: str = None,
-        amendments: Union[str, Iterable[str]] = None,
-        sample_table_index: Union[str, Iterable[str]] = None,
-        subsample_table_index: Union[str, Iterable[str]] = None,
-        defer_samples_creation: bool = False,
-    ):
-        _LOGGER.debug(
-            "Creating {}{}".format(
-                self.__class__.__name__, " from file {}".format(cfg) if cfg else ""
-            )
-        )
+    def __init__(self, cfg: str=None, amendments: Union[str, Iterable[str]]=
+        None, sample_table_index: Union[str, Iterable[str]]=None,
+        subsample_table_index: Union[str, Iterable[str]]=None,
+        defer_samples_creation: bool=False):
+        """Initialize a new Project instance."""
         self._project_data = {}
-        super(Project, self).__init__()
-        is_cfg = is_cfg_or_anno(cfg)
-        if is_cfg is None:
-            # no 'cfg' provided. Empty Project will be created
-            self[CONFIG_FILE_KEY] = None
-            self[SAMPLE_TABLE_FILE_KEY] = None
-            self[SUBSAMPLE_TABLES_FILE_KEY] = None
-        elif is_cfg:
-            # the provided 'cfg' is a project config file
-            self[CONFIG_FILE_KEY] = cfg
-            self[SAMPLE_TABLE_FILE_KEY] = None
-            self[SUBSAMPLE_TABLES_FILE_KEY] = None
-            self.parse_config_file(cfg, amendments)
-        else:
-            # the provided 'cfg' is a sample table
-            self[SAMPLE_TABLE_FILE_KEY] = cfg
-            self[SUBSAMPLE_TABLES_FILE_KEY] = None
-
-        self._samples = []
+        self._samples = None
+        self._sample_table = None
         self[SAMPLE_EDIT_FLAG_KEY] = False
-        self.progressbar = False
-
-        # table indexes can be specified in config or passed to the object constructor
-        # That's the priority order:
-        # 1. constructor specified
-        # 2. config specified (already set as Project attrs if config exists)
-        # 3. defaults
+        self[CONFIG_FILE_KEY] = cfg if is_cfg_or_anno(cfg) else None
+        self[SAMPLE_TABLE_FILE_KEY] = None if is_cfg_or_anno(cfg) else cfg
+        self[SUBSAMPLE_TABLES_FILE_KEY] = None
+    
+        if cfg is not None:
+            if is_cfg_or_anno(cfg):
+                self.parse_config_file(cfg_path=cfg, amendments=amendments)
+            else:
+                self[CONFIG_KEY] = {CONFIG_VERSION_KEY: PEP_LATEST_VERSION}
+    
+        # Set sample and subsample table indexes with proper priority
         self.st_index = (
-            sample_table_index or getattr(self, "st_index", None) or SAMPLE_NAME_ATTR
+            sample_table_index 
+            if sample_table_index is not None
+            else (self[CONFIG_KEY].get(SAMPLE_TABLE_INDEX_KEY) 
+                  if CONFIG_KEY in self and SAMPLE_TABLE_INDEX_KEY in self[CONFIG_KEY]
+                  else SAMPLE_NAME_ATTR)
         )
-
+    
         self.sst_index = (
-            ([subsample_table_index] if subsample_table_index else None)
-            or (
-                [getattr(self, "sst_index", None)]
-                if getattr(self, "sst_index", None)
-                else None
-            )
-            or [SAMPLE_NAME_ATTR, SUBSAMPLE_NAME_ATTR]
+            subsample_table_index 
+            if subsample_table_index is not None
+            else (self[CONFIG_KEY].get(SUBSAMPLE_TABLE_INDEX_KEY) 
+                  if CONFIG_KEY in self and SUBSAMPLE_TABLE_INDEX_KEY in self[CONFIG_KEY]
+                  else SUBSAMPLE_NAME_ATTR)
         )
-
+    
         if not defer_samples_creation:
+            self._read_sample_data()
             self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
-        self._sample_table = self._get_table_from_samples(
-            index=self.st_index, initial=True
-        )
+            if hasattr(self, SAMPLE_DF_KEY) and self[SAMPLE_DF_KEY] is not None:
+                self._sample_table = self._get_table_from_samples(
+                    index=self.st_index, initial=True
+                )
 
     def __eq__(self, other):
         return [s.to_dict() for s in self.samples] == [
