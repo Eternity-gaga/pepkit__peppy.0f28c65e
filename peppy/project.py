@@ -1442,6 +1442,12 @@ class Project(MutableMapping):
 
     @description.setter
     def description(self, value):
+        """Set the project description in the config.
+    
+        :param value: The description to set, will be converted to string
+        """
+        if CONFIG_KEY not in self:
+            self[CONFIG_KEY] = {}
         self[CONFIG_KEY][DESC_KEY] = str(value)
 
     @property
