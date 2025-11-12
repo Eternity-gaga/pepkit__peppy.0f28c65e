@@ -1472,9 +1472,12 @@ class Project(MutableMapping):
         return len(self._project_data)
 
     def __delitem__(self, key):
-        value = self[key]
+        """Delete the item with the given key from the project data.
+    
+        :param key: The key of the item to delete
+        :raises KeyError: if the key is not found in the project data
+        """
         del self._project_data[key]
-        self.pop(value, None)
 
     def __repr__(self):
         return str(self)
