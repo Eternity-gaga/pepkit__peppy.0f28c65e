@@ -827,9 +827,13 @@ class Project(MutableMapping):
                         Select new attribute value for the merged columns
                         dictionary
                         """
-                        if attname in merged_attrs:
-                            return merged_attrs[attname] + [attval]
-                        return [str(attval).rstrip()]
+                        if attname not in merged_attrs:
+                            merged_attrs[attname] = []
+                        if isinstance(attval, (list, tuple)):
+                            merged_attrs[attname].extend(attval)
+                        else:
+                            merged_attrs[attname].append(attval)
+                        return merged_attrs[attname]
 
                     for attname, attval in rowdata.items():
                         if attname == sample_colname or not attval:
