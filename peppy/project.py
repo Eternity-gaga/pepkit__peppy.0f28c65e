@@ -1418,10 +1418,6 @@ class Project(MutableMapping):
         :return peppy.Sample: The requested Sample object
         """
         samples = self.get_samples([sample_name])
-        if len(samples) > 1:
-            _LOGGER.warning(
-                f"{len(samples)} samples matched the name: {sample_name}. Returning the first one."
-            )
         try:
             return samples[0]
         except IndexError:
