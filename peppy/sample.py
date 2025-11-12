@@ -379,7 +379,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return not k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
