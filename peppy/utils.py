@@ -140,16 +140,6 @@ def load_yaml(filepath):
     """
     if is_url(filepath):
         _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
-        else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
     else:
         with open(os.path.abspath(filepath), "r") as f:
             data = yaml.safe_load(f)
