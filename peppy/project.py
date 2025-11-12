@@ -625,22 +625,30 @@ class Project(MutableMapping):
         """
         Copy attribute values for all samples to a new one
         """
-        if self._modifier_exists(DUPLICATED_KEY):
-            synonyms = self[CONFIG_KEY][SAMPLE_MODS_KEY][DUPLICATED_KEY]
-            _LOGGER.debug(f"Applying synonyms: {synonyms}")
-            for sample in track(
-                self.samples,
-                description="Applying synonymous sample attributes",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                for attr, new in synonyms.items():
-                    if attr in sample:
-                        sample[new] = sample[attr]
-                    else:
-                        _LOGGER.warning(
-                            f"The sample attribute to duplicate not found: {attr}"
-                        )
+        if not self._modifier_exists("synonyms"):
+            return
+    
+        synonyms = self[CONFIG_KEY][SAMPLE_MODS_KEY]["synonyms"]
+        _LOGGER.debug(f"Applying attribute synonyms: {synonyms}")
+    
+        for sample in track(
+            self.samples,
+            description="Applying attribute synonyms",
+            disable=not (self.is_sample_table_large and self.progressbar),
+            console=Console(file=sys.stderr),
+        ):
+            for target_attr, source_attr in synonyms.items():
+                if source_attr in sample:
+                    sample[target_attr] = sample[source_attr]
+                    _LOGGER.debug(
+                        f"Copied '{source_attr}' to '{target_attr}' "
+                        f"for sample '{sample[self.st_index]}'"
+                    )
+                else:
+                    _LOGGER.debug(
+                        f"Source attribute '{source_attr}' not found in sample "
+                        f"'{sample[self.st_index]}', skipping synonym creation"
+                    )
 
     def _assert_samples_have_names(self):
         """
