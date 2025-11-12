@@ -53,6 +53,8 @@ class Sample(SimpleAttMap):
 
         self.update(**data)
 
+        if prj:
+            self[PRJ_REF] = prj
         if data_proj and PRJ_REF not in self:
             self[PRJ_REF] = data_proj
 
@@ -61,8 +63,6 @@ class Sample(SimpleAttMap):
                 "Project data provided both in data and as separate"
                 " constructor argument; using direct argument"
             )
-        if prj:
-            self[PRJ_REF] = prj
         if not self.get(PRJ_REF):
             # Force empty attmaps to null and ensure something's set.
             self[PRJ_REF] = None
@@ -85,7 +85,12 @@ class Sample(SimpleAttMap):
             originally provided via the sample sheet (i.e., the a map-like
             representation of the instance, excluding derived items)
         """
-        return dict([[k, self[k]] for k in self._attributes])
+        from collections import OrderedDict
+        sheet_dict = OrderedDict()
+        for attr in self._attributes:
+            if attr in self:
+                sheet_dict[attr] = self[attr]
+        return sheet_dict
 
     def to_dict(self, add_prj_ref=False):
         """
@@ -150,21 +155,16 @@ class Sample(SimpleAttMap):
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
             path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
+            if not os.path.exists(os.path.dirname(path)):
+                os.makedirs(os.path.dirname(path))
+            with open(path, "w") as outfile:
+                try:
+                    yaml_data = yaml.safe_dump(serial, default_flow_style=False)
+                except yaml.representer.RepresenterError:
+                    _LOGGER.error("Serialized sample data: {}".format(serial))
+                    raise
+                outfile.write(yaml_data)
+                _LOGGER.debug("Sample data written to: {}".format(path))
         else:
             yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
             return yaml_data
@@ -196,7 +196,6 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
             if "$" in regex:
@@ -253,11 +252,6 @@ class Sample(SimpleAttMap):
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
                     val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
