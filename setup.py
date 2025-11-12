@@ -20,16 +20,21 @@ extra = {"install_requires": DEPENDENCIES}
 
 # Additional files to include with package
 def get_static(name, condition=None):
-    static = [
-        os.path.join(name, f)
-        for f in os.listdir(
-            os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
-        )
-    ]
-    if condition is None:
-        return static
-    else:
-        return [i for i in filter(lambda x: eval(condition), static)]
+    """Get static files to include with package
+    
+    Args:
+        name: Directory name containing static files
+        condition: Optional filter function for files
+    
+    Returns:
+        List of file paths relative to package directory
+    """
+    static_files = []
+    for root, _, files in os.walk(os.path.join(PACKAGE_NAME, name)):
+        for f in files:
+            if condition is None or condition(f):
+                static_files.append(os.path.relpath(os.path.join(root, f), PACKAGE_NAME))
+    return static_files
 
 
 with open(f"{PACKAGE_NAME}/_version.py", "r") as versionfile:
