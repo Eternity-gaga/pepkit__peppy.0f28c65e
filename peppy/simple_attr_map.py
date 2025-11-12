@@ -10,45 +10,61 @@ class SimpleAttMap(MutableMapping):
     """
 
     def __init__(self):
-        super(SimpleAttMap, self).__init__()
-        super(SimpleAttMap, self).__setattr__("_mapped_attr", {})
+        """Initialize the internal dictionary storage"""
+        self._data = {}
 
     def __delitem__(self, key):
-        value = self[key]
-        del self._mapped_attr[key]
-        self.pop(value, None)
+        """Delete an item from the mapping"""
+        del self._data[key]
 
     def __setitem__(self, item, value):
-        self._try_touch_samples()
-        self._mapped_attr[item] = value
+        """Set an item in the mapping"""
+        self._data[item] = value
 
     def __getitem__(self, item):
-        return self._mapped_attr[item]
+        """Get an item from the mapping"""
+        return self._data[item]
 
     def __iter__(self):
-        return iter(self._mapped_attr)
+        """Return an iterator over the mapping keys"""
+        return iter(self._data)
 
     def __len__(self):
-        return len(self._mapped_attr)
+        """Return the number of items in the mapping"""
+        return len(self._data)
 
     def __contains__(self, key):
-        return key in list(self.keys())
+        """Check if a key exists in the mapping"""
+        return key in self._data
 
     def __delattr__(self, key):
-        del self[key]
+        """Delete an attribute from the mapping"""
+        try:
+            del self._data[key]
+        except KeyError as e:
+            raise AttributeError(key) from e
 
     def __setattr__(self, item, value):
-        self._mapped_attr[item] = value
+        """Set an attribute in the mapping"""
+        if item == '_data':
+            super().__setattr__(item, value)
+        else:
+            self._data[item] = value
 
     def __getattr__(self, item):
+        """Get an attribute from the mapping"""
         try:
-            return self._mapped_attr[item]
-        except KeyError:
-            raise AttributeError(f"Attribute not found: {item}")
+            return self._data[item]
+        except KeyError as e:
+            raise AttributeError(item) from e
 
-    def __eq__(self, other: "SimpleAttMap"):
-        return self._mapped_attr == other._mapped_attr
+    def __eq__(self, other: 'SimpleAttMap'):
+        """Check equality with another SimpleAttMap"""
+        if not isinstance(other, SimpleAttMap):
+            return False
+        return self._data == other._data
 
     @property
     def attributes(self):
-        return self._mapped_attr
+        """Return the internal dictionary"""
+        return self._data
