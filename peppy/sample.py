@@ -27,7 +27,9 @@ _LOGGER = getLogger(PKG_NAME)
 
 
 class SafeDict(dict):
+
     def __missing__(self, key):
+        """Return the missing key wrapped in curly braces to preserve the placeholder"""
         return "{" + key + "}"
 
 
@@ -256,7 +258,6 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])

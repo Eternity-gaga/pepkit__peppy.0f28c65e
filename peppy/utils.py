@@ -19,9 +19,8 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
-
-        return deepcopy(self)
+        import copy
+        return copy.deepcopy(self)
 
     obj.copy = copy
     return obj
@@ -123,10 +122,6 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
     return x
 
 
