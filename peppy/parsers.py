@@ -116,7 +116,7 @@ class XLSXTableParser(TableParser):
     """
 
     def __init__(self, path: str) -> None:
-        super().__init__(path, ["xlsx"])
+        super().__init__(path, ["xls"])
 
     def parse(self) -> pd.DataFrame:
         """
