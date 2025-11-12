@@ -393,7 +393,7 @@ class Project(MutableMapping):
             if SAMPLE_DF_KEY in self:
                 df = self[SAMPLE_DF_KEY]
             else:
-                df = pd.DataFrame()
+                pass
         else:
             df = pd.DataFrame.from_dict([s.to_dict() for s in self.samples])
         index = [index] if isinstance(index, str) else index
