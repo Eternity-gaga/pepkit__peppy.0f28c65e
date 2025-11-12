@@ -172,12 +172,8 @@ class Project(MutableMapping):
         ]
 
     @classmethod
-    def from_pandas(
-        cls,
-        samples_df: pd.DataFrame,
-        sub_samples_df: List[pd.DataFrame] = None,
-        config: dict = None,
-    ):
+    def from_pandas(cls, samples_df: pd.DataFrame, sub_samples_df: List[pd.
+        DataFrame]=None, config: dict=None):
         """
         Init a peppy project instance from a pandas Dataframe
 
@@ -185,21 +181,38 @@ class Project(MutableMapping):
         :param sub_samples_df: in-memory list of pandas DataFrame objects of sub-samples
         :param config: dict of yaml file
         """
-        tmp_obj = cls()
-        if not config:
-            config = {CONFIG_VERSION_KEY: PEP_LATEST_VERSION}
-        tmp_obj[SAMPLE_DF_KEY] = samples_df.replace(np.nan, "")
-        tmp_obj[SUBSAMPLE_DF_KEY] = sub_samples_df
-
-        tmp_obj[SAMPLE_DF_LARGE] = tmp_obj[SAMPLE_DF_KEY].shape[0] > 1000
-
-        tmp_obj[CONFIG_KEY] = config
-
-        tmp_obj.create_samples(modify=False if tmp_obj[SAMPLE_TABLE_FILE_KEY] else True)
-        tmp_obj._sample_table = tmp_obj._get_table_from_samples(
-            index=tmp_obj.st_index, initial=True
+        # Create empty project
+        project = cls(defer_samples_creation=True)
+    
+        # Store the sample dataframe
+        project[SAMPLE_DF_KEY] = samples_df.replace(np.nan, "")
+    
+        # Store subsample dataframes if provided
+        if sub_samples_df is not None:
+            project[SUBSAMPLE_DF_KEY] = [df.replace(np.nan, "") for df in sub_samples_df]
+        else:
+            project[SUBSAMPLE_DF_KEY] = None
+    
+        # Store config if provided
+        if config is not None:
+            project[CONFIG_KEY] = config
+            project[ORIGINAL_CONFIG_KEY] = deepcopy(config)
+        
+            # Set indexes from config if specified
+            if SAMPLE_TABLE_INDEX_KEY in config:
+                project.st_index = config[SAMPLE_TABLE_INDEX_KEY]
+            if SUBSAMPLE_TABLE_INDEX_KEY in config:
+                project.sst_index = config[SUBSAMPLE_TABLE_INDEX_KEY]
+    
+        # Create samples from the dataframes
+        project.create_samples(modify=False)
+    
+        # Generate sample table
+        project._sample_table = project._get_table_from_samples(
+            index=project.st_index, initial=True
         )
-        return tmp_obj
+    
+        return project
 
     @classmethod
     def from_pephub(cls, registry_path: str) -> "Project":
