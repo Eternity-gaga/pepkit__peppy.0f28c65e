@@ -1078,15 +1078,7 @@ class Project(MutableMapping):
         if DESC_KEY in self[CONFIG_KEY]:
             desc_str = str(self[CONFIG_KEY][DESC_KEY])
             if not isinstance(desc_str, str):
-                try:
-                    desc_str = str(desc_str)
-                except Exception as e:
-                    raise InvalidConfigFileException(
-                        "Could not convert the specified Project description "
-                        "({}) to string. Caught exception: {}".format(
-                            desc_str, getattr(e, "message", repr(e))
-                        )
-                    )
+                pass
             return desc_str
 
     def __str__(self):
