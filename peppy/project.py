@@ -1177,6 +1177,7 @@ class Project(MutableMapping):
         return self[CONFIG_FILE_KEY]
 
     @property
+    @property
     def samples(self):
         """
         Generic/base Sample instance for each of this Project's samples.
@@ -1184,11 +1185,7 @@ class Project(MutableMapping):
         :return Iterable[Sample]: Sample instance for each
             of this Project's samples
         """
-        if self._samples is not None:
-            return self._samples
-        if SAMPLE_DF_KEY not in self or self[SAMPLE_DF_KEY] is None:
-            _LOGGER.debug("No samples are defined")
-            return []
+        return self._samples
 
     @property
     def sample_table_index(self):
