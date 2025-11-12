@@ -677,9 +677,6 @@ class Project(MutableMapping):
         sample_names_list = [s[self.st_index] for s in self.samples]
         duplicated_sample_ids = self._get_duplicated_sample_ids(sample_names_list)
 
-        if not duplicated_sample_ids:
-            return
-
         _LOGGER.info(
             f"Found {len(duplicated_sample_ids)} samples with non-unique names: {duplicated_sample_ids}. "
             f"Attempting to auto-merge."
