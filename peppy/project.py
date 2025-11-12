@@ -1096,8 +1096,6 @@ class Project(MutableMapping):
         msg = "Project"
         if NAME_KEY in self and self[NAME_KEY] is not None:
             msg += f" '{self[NAME_KEY]}'"
-        if CONFIG_FILE_KEY in self and self[CONFIG_FILE_KEY] is not None:
-            msg += f" ({self[CONFIG_FILE_KEY]})"
         if DESC_KEY in self and self[DESC_KEY] is not None:
             msg += f"\n{DESC_KEY}: {self[DESC_KEY]}"
         try:
@@ -1125,10 +1123,6 @@ class Project(MutableMapping):
             and AMENDMENTS_KEY in self[CONFIG_KEY][PROJ_MODS_KEY]
         ):
             msg = f"{msg}\nAmendments: {', '.join(self[CONFIG_KEY][PROJ_MODS_KEY][AMENDMENTS_KEY].keys())}"
-        if self.amendments:
-            msg = (
-                f"{msg}\nActivated amendments: {', '.join(self[ACTIVE_AMENDMENTS_KEY])}"
-            )
         return msg
 
     @property
