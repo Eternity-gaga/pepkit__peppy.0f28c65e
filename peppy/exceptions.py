@@ -20,6 +20,7 @@ class PeppyError(Exception):
     __metaclass__ = ABCMeta
 
     def __init__(self, msg):
+        """TODO: Implement this function"""
         super(PeppyError, self).__init__(msg)
 
 
