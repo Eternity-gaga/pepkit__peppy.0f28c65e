@@ -220,9 +220,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -256,7 +253,6 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
