@@ -1469,7 +1469,8 @@ class Project(MutableMapping):
         return iter(self._project_data)
 
     def __len__(self):
-        return len(self._project_data)
+        """Return the number of samples in the project."""
+        return len(self._samples) if self._samples is not None else 0
 
     def __delitem__(self, key):
         value = self[key]
