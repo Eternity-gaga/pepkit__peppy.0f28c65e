@@ -740,7 +740,18 @@ class Project(MutableMapping):
 
     @staticmethod
     def _all_values_in_the_list_are_the_same(list_of_values: List) -> bool:
-        return all(value == list_of_values[0] for value in list_of_values)
+        """Check if all values in the list are identical.
+    
+        Args:
+            list_of_values: List of values to compare
+        
+        Returns:
+            bool: True if all values are the same, False otherwise
+        """
+        if not list_of_values:  # empty list case
+            return True
+        first_val = list_of_values[0]
+        return all(val == first_val for val in list_of_values)
 
     def _get_duplicated_sample_ids(self, sample_names_list: List) -> set:
         duplicated_ids = set()
