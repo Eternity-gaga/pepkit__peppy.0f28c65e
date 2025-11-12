@@ -1498,23 +1498,24 @@ def infer_delimiter(filepath):
 
 
 def _make_sections_absolute(object, sections, cfg_path):
-    for key in sections:
-        try:
-            relpath = object[key]
-        except KeyError:
-            _LOGGER.debug(
-                "No '{}' section in configuration file: {}".format(key, cfg_path)
-            )
+    """
+    Make paths in specified sections absolute by resolving them relative to the config file's directory.
+
+    :param dict object: configuration object to modify
+    :param list sections: list of section names to process
+    :param str cfg_path: path to the configuration file
+    """
+    if not cfg_path or not sections:
+        return
+        
+    cfg_dir = os.path.dirname(os.path.abspath(cfg_path))
+    
+    for section in sections:
+        if section not in object:
             continue
-        if relpath is None:
-            continue
-        _LOGGER.debug("Ensuring absolute path for '{}'".format(relpath))
-        # Parsed from YAML, so small space of possible datatypes
-        if isinstance(relpath, list):
-            absolute = [
-                make_abs_via_cfg(maybe_relpath, cfg_path) for maybe_relpath in relpath
-            ]
-        else:
-            absolute = make_abs_via_cfg(relpath, cfg_path)
-        _LOGGER.debug("Setting '{}' to '{}'".format(key, absolute))
-        object[key] = absolute
+            
+        # Handle both single path strings and lists of paths
+        if isinstance(object[section], str):
+            object[section] = make_abs_via_cfg(object[section], cfg_dir)
+        elif isinstance(object[section], list):
+            object[section] = [make_abs_via_cfg(p, cfg_dir) for p in object[section]]
