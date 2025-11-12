@@ -585,22 +585,21 @@ class Project(MutableMapping):
         """
         Remove declared attributes from all samples that have them defined
         """
-
-        def _del_if_in(obj, attr):
-            if attr in obj:
-                del obj[attr]
-
-        if self._modifier_exists(REMOVE_KEY):
-            to_remove = self[CONFIG_KEY][SAMPLE_MODS_KEY][REMOVE_KEY]
-            _LOGGER.debug(f"Removing attributes: {to_remove}")
-            for s in track(
-                self.samples,
-                description="Removing sample attributes",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                for attr in to_remove:
-                    _del_if_in(s, attr)
+        if not self._modifier_exists(REMOVE_KEY):
+            return
+        to_remove = self[CONFIG_KEY][SAMPLE_MODS_KEY][REMOVE_KEY]
+        to_remove = make_list(to_remove)
+        _LOGGER.debug(f"Removing attributes: {to_remove}")
+        for sample in track(
+            self.samples,
+            description="Removing sample attributes",
+            disable=not (self.is_sample_table_large and self.progressbar),
+            console=Console(file=sys.stderr),
+        ):
+            for attr in to_remove:
+                if attr in sample:
+                    del sample[attr]
+                    _LOGGER.debug(f"Removed attribute '{attr}' from sample")
 
     def attr_constants(self):
         """
