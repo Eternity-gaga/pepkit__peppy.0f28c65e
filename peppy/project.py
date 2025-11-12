@@ -407,11 +407,8 @@ class Project(MutableMapping):
         df.set_index(keys=index, drop=False, inplace=True)
         return df
 
-    def parse_config_file(
-        self,
-        cfg_path: str = None,
-        amendments: Iterable[str] = None,
-    ):
+    def parse_config_file(self, cfg_path: str=None, amendments: Iterable[str]=None
+        ):
         """
         Parse provided yaml config file and check required fields exist.
 
@@ -419,76 +416,45 @@ class Project(MutableMapping):
         :param Iterable[str] amendments: Name of amendments to activate
         :raises KeyError: if config file lacks required section(s)
         """
-        if CONFIG_KEY not in self:
-            self[CONFIG_KEY] = {}
-            self[ORIGINAL_CONFIG_KEY] = {}
-        if not os.path.exists(cfg_path) and not is_url(cfg_path):
-            raise OSError(f"Project config file path does not exist: {cfg_path}")
+        if cfg_path is None:
+            cfg_path = self[CONFIG_FILE_KEY]
+    
+        # Load config file
         config = load_yaml(cfg_path)
-
-        assert isinstance(
-            config, Mapping
-        ), "Config file parse did not yield a Mapping; got {} ({})".format(
-            config, type(config)
-        )
-
-        _LOGGER.debug(f"Raw ({cfg_path}) config data: {config}")
-
-        self._set_indexes(config)
-        # recursively import configs
-        if (
-            PROJ_MODS_KEY in config
-            and CFG_IMPORTS_KEY in config[PROJ_MODS_KEY]
-            and config[PROJ_MODS_KEY][CFG_IMPORTS_KEY]
-        ):
-            _make_sections_absolute(config[PROJ_MODS_KEY], [CFG_IMPORTS_KEY], cfg_path)
-            _LOGGER.info(
-                "Importing external Project configurations: {}".format(
-                    ", ".join(config[PROJ_MODS_KEY][CFG_IMPORTS_KEY])
-                )
-            )
-            for i in config[PROJ_MODS_KEY][CFG_IMPORTS_KEY]:
-                _LOGGER.debug("Processing external config: {}".format(i))
-                if os.path.exists(i):
-                    self.parse_config_file(cfg_path=i)
-                else:
-                    _LOGGER.warning(
-                        "External Project configuration does not" " exist: {}".format(i)
-                    )
-
-        self[CONFIG_KEY].update(**config)
-        self[ORIGINAL_CONFIG_KEY] = deepcopy(self[CONFIG_KEY])
-        # Parse yaml into the project.config attributes
-        _LOGGER.debug("Adding attributes: {}".format(", ".join(config)))
-        # Overwrite any config entries with entries in the amendments
-        amendments = [amendments] if isinstance(amendments, str) else amendments
-        if amendments:
-            for amendment in amendments:
-                c = self[CONFIG_KEY]
-                if (
-                    PROJ_MODS_KEY in c
-                    and AMENDMENTS_KEY in c[PROJ_MODS_KEY]
-                    and c[PROJ_MODS_KEY][AMENDMENTS_KEY] is not None
-                ):
-                    _LOGGER.debug("Adding entries for amendment '{}'".format(amendment))
-                    try:
-                        amends = c[PROJ_MODS_KEY][AMENDMENTS_KEY][amendment]
-                    except KeyError:
+        self[ORIGINAL_CONFIG_KEY] = deepcopy(config)
+    
+        # Process amendments if provided
+        if amendments is not None:
+            amendments = make_list(amendments)
+            if AMENDMENTS_KEY in config.get(PROJ_MODS_KEY, {}):
+                for amendment in amendments:
+                    if amendment not in config[PROJ_MODS_KEY][AMENDMENTS_KEY]:
                         raise MissingAmendmentError(
-                            amendment, c[PROJ_MODS_KEY][AMENDMENTS_KEY]
+                            f"Amendment '{amendment}' not found in config file"
                         )
-                    _LOGGER.debug("Updating with: {}".format(amends))
-                    self[CONFIG_KEY].update(**amends)
-                    _LOGGER.info("Using amendments: {}".format(amendment))
-                else:
-                    raise MissingAmendmentError(amendment)
-            self[ACTIVE_AMENDMENTS_KEY] = amendments
-
-        # determine config version and reformat it, if needed
-        self[CONFIG_KEY][CONFIG_VERSION_KEY] = self.pep_version
-        # here specify cfg sections that may need expansion
-        relative_vars = [CFG_SAMPLE_TABLE_KEY, CFG_SUBSAMPLE_TABLE_KEY]
-        _make_sections_absolute(self[CONFIG_KEY], relative_vars, cfg_path)
+                    # Merge amendment data into config
+                    config.update(config[PROJ_MODS_KEY][AMENDMENTS_KEY][amendment])
+                self[ACTIVE_AMENDMENTS_KEY] = amendments
+    
+        # Store config and set basic attributes
+        self[CONFIG_KEY] = config
+        if NAME_KEY in config:
+            self.name = config[NAME_KEY]
+        if DESC_KEY in config:
+            self.description = config[DESC_KEY]
+    
+        # Set sample and subsample table indexes if specified in config
+        self._set_indexes(config)
+    
+        # Make paths absolute relative to config file location
+        path_sections = [CFG_SAMPLE_TABLE_KEY, CFG_SUBSAMPLE_TABLE_KEY, CFG_IMPORTS_KEY]
+        _make_sections_absolute(config, path_sections, cfg_path)
+    
+        # Store sample and subsample table file paths if specified
+        if CFG_SAMPLE_TABLE_KEY in config:
+            self[SAMPLE_TABLE_FILE_KEY] = config[CFG_SAMPLE_TABLE_KEY]
+        if CFG_SUBSAMPLE_TABLE_KEY in config:
+            self[SUBSAMPLE_TABLES_FILE_KEY] = config[CFG_SUBSAMPLE_TABLE_KEY]
 
     def _set_indexes(self, config: Mapping) -> None:
         """
