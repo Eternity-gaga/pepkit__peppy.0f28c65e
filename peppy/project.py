@@ -369,7 +369,7 @@ class Project(MutableMapping):
         Clear all object attributes and initialize again
         """
         if hasattr(self, "config_file"):
-            cfg_path = getattr(self, "config_file")
+            pass
         else:
             cfg_path = None
         obj_attributes = self.__dict__.copy().keys()
