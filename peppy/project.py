@@ -1296,8 +1296,6 @@ class Project(MutableMapping):
 
     @staticmethod
     def _fix_subsample_table_index(subsample_table):
-        new_levels = []
-        current_levels = getattr(subsample_table.index, "levels", [])
 
         for index in current_levels:
             new_levels.append(index.astype(str))
