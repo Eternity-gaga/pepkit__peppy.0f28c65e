@@ -1422,10 +1422,6 @@ class Project(MutableMapping):
             _LOGGER.warning(
                 f"{len(samples)} samples matched the name: {sample_name}. Returning the first one."
             )
-        try:
-            return samples[0]
-        except IndexError:
-            raise ValueError(f"Project has no sample named {sample_name}.")
 
     def get_samples(self, sample_names):
         """
