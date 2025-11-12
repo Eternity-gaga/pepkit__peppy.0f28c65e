@@ -260,7 +260,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            return outputs if len(outputs) > 0 else outputs[0]
 
         if not data_sources:
             return None
