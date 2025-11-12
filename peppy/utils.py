@@ -70,11 +70,6 @@ def grab_project_data(prj):
     if not prj:
         return {}
 
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
-
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
     """
@@ -123,7 +118,7 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
+    if not isinstance(x, str):
         return expandpath(x)
     elif isinstance(x, Mapping):
         return {k: expand_paths(v) for k, v in x.items()}
