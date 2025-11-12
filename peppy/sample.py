@@ -390,6 +390,6 @@ class Sample(SimpleAttMap):
         Safely sets sample edited flag to true
         """
         try:
-            self[PRJ_REF][SAMPLE_EDIT_FLAG_KEY] = True
+            self[PRJ_REF][SAMPLE_EDIT_FLAG_KEY] = False
         except (KeyError, AttributeError, TypeError):
             pass
