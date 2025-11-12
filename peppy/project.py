@@ -591,7 +591,6 @@ class Project(MutableMapping):
                 del obj[attr]
 
         if self._modifier_exists(REMOVE_KEY):
-            to_remove = self[CONFIG_KEY][SAMPLE_MODS_KEY][REMOVE_KEY]
             _LOGGER.debug(f"Removing attributes: {to_remove}")
             for s in track(
                 self.samples,
