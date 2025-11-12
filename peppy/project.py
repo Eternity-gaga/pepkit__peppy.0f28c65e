@@ -215,6 +215,7 @@ class Project(MutableMapping):
         return phc.load_project(project_registry_path=registry_path)
 
     @classmethod
+    @classmethod
     def from_dict(cls, pep_dictionary: dict):
         """
         Init a peppy project instance from a dictionary representation
@@ -224,9 +225,52 @@ class Project(MutableMapping):
                                                                              _samples: list | dict,
                                                                              _subsamples: list[list | dict]}
         """
-        _LOGGER.info("Processing project from dictionary...")
-        temp_obj = cls()
-        return temp_obj._from_dict(pep_dictionary)
+        # Create new Project instance
+        tmp_obj = cls()
+    
+        # Store raw dictionary data
+        tmp_obj[SAMPLE_RAW_DICT_KEY] = pep_dictionary.get("_samples", {})
+        tmp_obj[CONFIG_KEY] = pep_dictionary.get("_config", {})
+        tmp_obj[ORIGINAL_CONFIG_KEY] = deepcopy(tmp_obj[CONFIG_KEY])
+    
+        # Convert samples to DataFrame
+        if isinstance(tmp_obj[SAMPLE_RAW_DICT_KEY], dict):
+            tmp_obj[SAMPLE_DF_KEY] = pd.DataFrame.from_dict(tmp_obj[SAMPLE_RAW_DICT_KEY])
+        else:
+            tmp_obj[SAMPLE_DF_KEY] = pd.DataFrame(tmp_obj[SAMPLE_RAW_DICT_KEY])
+        tmp_obj[SAMPLE_DF_KEY] = tmp_obj[SAMPLE_DF_KEY].replace(np.nan, "")
+        tmp_obj[SAMPLE_DF_LARGE] = tmp_obj[SAMPLE_DF_KEY].shape[0] > 1000
+    
+        # Handle subsamples if present
+        subsamples_raw = pep_dictionary.get("_subsamples")
+        if subsamples_raw:
+            subsamples = []
+            for subsample in subsamples_raw:
+                if isinstance(subsample, dict):
+                    subsamples.append(pd.DataFrame.from_dict(subsample))
+                else:
+                    subsamples.append(pd.DataFrame(subsample))
+            tmp_obj[SUBSAMPLE_DF_KEY] = [df.replace(np.nan, "") for df in subsamples]
+        else:
+            tmp_obj[SUBSAMPLE_DF_KEY] = None
+    
+        # Set name and description if present in config
+        if NAME_KEY in tmp_obj[CONFIG_KEY]:
+            tmp_obj.name = tmp_obj[CONFIG_KEY][NAME_KEY]
+    
+        if DESC_KEY in tmp_obj[CONFIG_KEY]:
+            tmp_obj.description = tmp_obj[CONFIG_KEY][DESC_KEY]
+    
+        # Set table indexes from config if specified
+        tmp_obj._set_indexes(tmp_obj[CONFIG_KEY])
+    
+        # Create samples
+        tmp_obj.create_samples(modify=False if tmp_obj[SAMPLE_TABLE_FILE_KEY] else True)
+        tmp_obj._sample_table = tmp_obj._get_table_from_samples(
+            index=tmp_obj.st_index, initial=True
+        )
+    
+        return tmp_obj
 
     def _from_dict(self, pep_dictionary) -> "Project":
         """
