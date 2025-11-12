@@ -325,7 +325,7 @@ class Project(MutableMapping):
         :return dict: a dictionary representation of the Project object
         """
         if extended:
-            if self[SUBSAMPLE_DF_KEY] is not None:
+            if self[SUBSAMPLE_DF_KEY]:
                 sub_df = [
                     sub_a.to_dict(orient=orient) for sub_a in self[SUBSAMPLE_DF_KEY]
                 ]
