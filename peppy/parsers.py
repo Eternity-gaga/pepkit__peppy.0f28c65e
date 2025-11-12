@@ -16,15 +16,11 @@ class TableParser:
     """
 
     def __init__(self, path: str, exts: List[str]) -> None:
+        """Initialize the table parser with path and supported extensions"""
         self._path = path
         self._exts = exts
-        self._table: pd.DataFrame = None
-        self._pandas_kwargs: Dict[str, Any] = {
-            "dtype": str,
-            "index_col": False,
-            "keep_default_na": False,
-            "na_values": [""],
-        }
+        self._table = None
+        self._pandas_kwargs = {}  # Default empty kwargs for pandas read functions
 
     @property
     def path(self) -> str:
@@ -47,7 +43,7 @@ class TableParser:
 
         returns pandas.DataFrame: the parsed sample table
         """
-        return self._table if self._table is not None else self.parse()
+        return self._table
 
     def validate_path(self) -> None:
         """
@@ -57,22 +53,27 @@ class TableParser:
             - check whether extension is supported
             - check whether the file exists
         """
-        if not any(self.path.endswith(ext) for ext in self.extensions):
+        if not os.path.exists(self.path):
+            raise InvalidSampleTableFileException(f"File does not exist: {self.path}")
+        
+        ext = os.path.splitext(self.path)[1].lstrip('.')
+        if ext not in self.extensions:
             raise InvalidSampleTableFileException(
-                f"Sample table file format not supported: {self.path}"
+                f"Unsupported file extension: {ext}. "
+                f"Supported extensions: {self.extensions}"
             )
 
     def parse(self) -> pd.DataFrame:
         """
         Parse the sample table
         """
-        raise NotImplementedError
+        raise NotImplementedError("Child classes must implement this method")
 
     def __repr__(self) -> str:
         """
         Return a string representation of the parser
         """
-        return f"<{self.__class__.__name__}(path={self.path})>"
+        return f"{self.__class__.__name__}(path='{self.path}')"
 
 
 class CSVTableParser(TableParser):
