@@ -373,8 +373,6 @@ class Project(MutableMapping):
         else:
             cfg_path = None
         obj_attributes = self.__dict__.copy().keys()
-        for attr in obj_attributes:
-            delattr(self, attr)
         self.__init__(cfg=cfg_path)
 
     def _get_table_from_samples(self, index, initial=False):
