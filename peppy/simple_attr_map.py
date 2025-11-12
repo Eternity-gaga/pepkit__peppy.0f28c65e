@@ -38,7 +38,11 @@ class SimpleAttMap(MutableMapping):
         del self[key]
 
     def __setattr__(self, item, value):
-        self._mapped_attr[item] = value
+        """TODO: Implement this function"""
+        if item == '_mapped_attr':
+            super(SimpleAttMap, self).__setattr__(item, value)
+        else:
+            self._mapped_attr[item] = value
 
     def __getattr__(self, item):
         try:
