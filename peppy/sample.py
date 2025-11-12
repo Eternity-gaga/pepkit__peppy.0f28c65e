@@ -220,9 +220,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 

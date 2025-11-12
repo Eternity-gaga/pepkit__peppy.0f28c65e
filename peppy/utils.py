@@ -73,7 +73,7 @@ def grab_project_data(prj):
     try:
         return dict(prj[CONFIG_KEY])
     except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+        return {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
