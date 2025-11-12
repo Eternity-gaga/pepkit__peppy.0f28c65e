@@ -81,7 +81,7 @@ class CSVTableParser(TableParser):
     """
 
     def __init__(self, path: str) -> None:
-        super().__init__(path, ["csv"])
+        super().__init__(path, [])
 
     def parse(self) -> pd.DataFrame:
         """
