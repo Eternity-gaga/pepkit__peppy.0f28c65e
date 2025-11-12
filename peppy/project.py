@@ -1499,13 +1499,6 @@ def infer_delimiter(filepath):
 
 def _make_sections_absolute(object, sections, cfg_path):
     for key in sections:
-        try:
-            relpath = object[key]
-        except KeyError:
-            _LOGGER.debug(
-                "No '{}' section in configuration file: {}".format(key, cfg_path)
-            )
-            continue
         if relpath is None:
             continue
         _LOGGER.debug("Ensuring absolute path for '{}'".format(relpath))
