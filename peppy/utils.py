@@ -76,7 +76,7 @@ def grab_project_data(prj):
         raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
 
 
-def make_list(arg: Union[list, str], obj_class: Type) -> list:
+def make_list(arg: Union[list, str], obj_class: Type) ->list:
     """
     Convert an object of predefined class to a list of objects of that class or
     ensure a list is a list of objects of that class
@@ -88,22 +88,18 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     :raise TypeError: if a faulty argument was provided
     """
-
-    def _raise_faulty_arg():
-        raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
-        )
-
-    if isinstance(arg, obj_class):
+    if isinstance(arg, list):
+        if not all(isinstance(item, obj_class) for item in arg):
+            raise TypeError(
+                f"All items in list must be of type {obj_class.__name__}"
+            )
+        return arg
+    elif isinstance(arg, obj_class):
         return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
     else:
-        _raise_faulty_arg()
+        raise TypeError(
+            f"Argument must be either a {obj_class.__name__} or a list of {obj_class.__name__}"
+        )
 
 
 def _expandpath(path: str):
@@ -168,14 +164,9 @@ def is_cfg_or_anno(file_path, formats=None):
         "config": (".yaml", ".yml"),
         "annotation": (".csv", ".tsv"),
     }
-    if file_path is None:
-        return None
     if file_path.lower().endswith(formats_dict["config"]):
         _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
-        return False
     raise ValueError(
         f"File path '{file_path}' does not point to an annotation or config. "
         f"Accepted extensions: {formats_dict}"
