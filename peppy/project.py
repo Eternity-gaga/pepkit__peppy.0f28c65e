@@ -189,7 +189,7 @@ class Project(MutableMapping):
         if not config:
             config = {CONFIG_VERSION_KEY: PEP_LATEST_VERSION}
         tmp_obj[SAMPLE_DF_KEY] = samples_df.replace(np.nan, "")
-        tmp_obj[SUBSAMPLE_DF_KEY] = sub_samples_df
+        tmp_obj[SUBSAMPLE_DF_KEY] = [df for df in sub_samples_df if not df.empty] if sub_samples_df else None
 
         tmp_obj[SAMPLE_DF_LARGE] = tmp_obj[SAMPLE_DF_KEY].shape[0] > 1000
 
