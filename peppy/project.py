@@ -576,7 +576,7 @@ class Project(MutableMapping):
             return False
         if (
             modifier_key is not None
-            and modifier_key not in self[CONFIG_KEY][SAMPLE_MODS_KEY]
+            and modifier_key in self[CONFIG_KEY][SAMPLE_MODS_KEY]
         ):
             return False
         return True
