@@ -23,7 +23,7 @@ class PeppyError(Exception):
         super(PeppyError, self).__init__(msg)
 
 
-class IllegalStateException(PeppyError):
+class IllegalStateException(Exception):
     """Occurrence of some illogical/prohibited state within an object."""
 
     pass
