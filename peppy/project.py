@@ -211,7 +211,7 @@ class Project(MutableMapping):
         """
         from pephubclient import PEPHubClient
 
-        phc = PEPHubClient()
+        phc = PEPHubClient(verify=False)
         return phc.load_project(project_registry_path=registry_path)
 
     @classmethod
