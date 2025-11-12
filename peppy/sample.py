@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return key
 
 
 @copy
@@ -44,12 +44,6 @@ class Sample(SimpleAttMap):
 
         data = dict(series)
         _LOGGER.debug("Sample data: {data}")
-
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
 
         self.update(**data)
 
@@ -117,18 +111,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
@@ -149,7 +131,6 @@ class Sample(SimpleAttMap):
         """
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
-            path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
                 with open(path, "w") as outfile:
                     try:
@@ -199,7 +180,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -248,7 +229,7 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
+            return outputs if len(outputs) > 1 else outputs[0]
             for p in patterns:
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
@@ -260,7 +241,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            outputs = []
 
         if not data_sources:
             return None
