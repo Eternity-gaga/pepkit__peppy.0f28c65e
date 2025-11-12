@@ -35,7 +35,11 @@ class SimpleAttMap(MutableMapping):
         return key in list(self.keys())
 
     def __delattr__(self, key):
-        del self[key]
+        """TODO: Implement this function"""
+        if key in self._mapped_attr:
+            del self._mapped_attr[key]
+        else:
+            raise AttributeError(f"Attribute not found: {key}")
 
     def __setattr__(self, item, value):
         self._mapped_attr[item] = value
