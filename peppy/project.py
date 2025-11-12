@@ -917,7 +917,7 @@ class Project(MutableMapping):
         for sample in track(
             self.samples,
             description="Deriving sample attributes",
-            disable=not (self.is_sample_table_large and self.progressbar),
+            disable=not (self.progressbar and self.is_sample_table_large),
             console=Console(file=sys.stderr),
         ):
             for attr in derivations:
