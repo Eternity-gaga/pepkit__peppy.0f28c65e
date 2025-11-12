@@ -20,7 +20,7 @@ class PeppyError(Exception):
     __metaclass__ = ABCMeta
 
     def __init__(self, msg):
-        super(PeppyError, self).__init__(msg)
+        super(PeppyError, self).__init__()
 
 
 class IllegalStateException(PeppyError):
@@ -57,10 +57,9 @@ class MissingAmendmentError(PeppyError):
         :param str amendment: the requested (and missing) amendment
         :param Iterable[str] defined: collection of names of defined amendment
         """
-        msg = "Amendment '{}' not found".format(amendment)
-        if isinstance(defined, Iterable):
-            ctx = "defined amendments(s): {}".format(", ".join(map(str, defined)))
-            msg = "{}; {}".format(msg, ctx)
+        msg = f"Amendment '{amendment}' not found"
+        if defined:
+            msg += f". Available amendments: {', '.join(defined)}"
         super(MissingAmendmentError, self).__init__(msg)
 
 
