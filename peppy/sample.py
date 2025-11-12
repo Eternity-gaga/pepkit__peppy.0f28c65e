@@ -220,9 +220,6 @@ class Sample(SimpleAttMap):
             vals = []
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -249,17 +246,6 @@ class Sample(SimpleAttMap):
             :return str | Iterable[str]: expanded patterns
             """
             outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
             return outputs if len(outputs) > 1 else outputs[0]
 
         if not data_sources:
