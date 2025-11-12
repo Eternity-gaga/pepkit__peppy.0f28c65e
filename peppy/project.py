@@ -674,46 +674,67 @@ class Project(MutableMapping):
         :raises IllegalStateException: if both duplicated samples are detected and subsample_table is
             specified in the config
         """
-        sample_names_list = [s[self.st_index] for s in self.samples]
-        duplicated_sample_ids = self._get_duplicated_sample_ids(sample_names_list)
-
-        if not duplicated_sample_ids:
+        if not self.samples:
             return
-
-        _LOGGER.info(
-            f"Found {len(duplicated_sample_ids)} samples with non-unique names: {duplicated_sample_ids}. "
-            f"Attempting to auto-merge."
-        )
+        
+        sample_names = [s[self.st_index] for s in self.samples]
+        unique_names = set(sample_names)
+    
+        # No duplicates found
+        if len(sample_names) == len(unique_names):
+            return
+        
+        # Duplicates found - check for subsample table
         if SUBSAMPLE_DF_KEY in self and self[SUBSAMPLE_DF_KEY] is not None:
             raise IllegalStateException(
-                f"Duplicated sample names found and subsample_table is specified in the config; "
-                f"you may use either auto-merging or subsample_table-based merging. "
-                f"Duplicates: {duplicated_sample_ids}"
+                "Cannot merge samples with duplicate names when subsample_table is specified"
             )
-
-        for duplicated_id in duplicated_sample_ids:
-            (
-                duplicated_samples,
-                non_duplicated_samples,
-            ) = self._get_duplicated_and_not_duplicated_samples(
-                duplicated_id, self.st_index, self.samples
+        
+        # Get all duplicated sample IDs
+        duplicated_ids = self._get_duplicated_sample_ids(sample_names)
+    
+        merged_samples = []
+        processed_ids = set()
+    
+        for sample in self.samples:
+            sample_id = sample[self.st_index]
+        
+            # Skip if already processed or not duplicated
+            if sample_id in processed_ids or sample_id not in duplicated_ids:
+                continue
+            
+            # Get all samples with this ID
+            duplicated_samples, not_duplicated_samples = self._get_duplicated_and_not_duplicated_samples(
+                sample_id, self.st_index, self.samples
             )
-            sample_attributes = [
-                attr
-                for attr in duplicated_samples[0].keys()
-                if not attr.startswith("_")
-            ]
-            merged_attrs = self._get_merged_attributes(
-                sample_attributes, duplicated_samples
-            )
-            self._samples = non_duplicated_samples
-
-            # make single element lists scalars
-            for attribute_name, values in merged_attrs.items():
-                if isinstance(values, list) and len(list(set(values))) == 1:
-                    merged_attrs[attribute_name] = values[0]
-
-            self.add_samples(Sample(series=merged_attrs))
+        
+            # Create merged sample
+            merged_sample = Sample({}, prj=self)
+            merged_sample[self.st_index] = sample_id
+        
+            # Get all attribute names from all duplicated samples
+            all_attrs = set()
+            for s in duplicated_samples:
+                all_attrs.update(s.keys())
+            
+            # Merge each attribute
+            for attr in all_attrs:
+                values = [s.get(attr) for s in duplicated_samples if attr in s]
+            
+                if self._all_values_in_the_list_are_the_same(values):
+                    merged_sample[attr] = values[0]
+                else:
+                    merged_sample[attr] = values
+                
+            merged_samples.append(merged_sample)
+            processed_ids.add(sample_id)
+        
+            # Add non-duplicated samples
+            merged_samples.extend(not_duplicated_samples)
+        
+        # Update project's samples with merged ones
+        self._samples = merged_samples
+        self[SAMPLE_EDIT_FLAG_KEY] = True
 
     @staticmethod
     def _get_duplicated_and_not_duplicated_samples(
