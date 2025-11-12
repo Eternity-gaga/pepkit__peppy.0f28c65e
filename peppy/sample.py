@@ -256,7 +256,6 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
