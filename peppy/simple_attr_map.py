@@ -23,7 +23,7 @@ class SimpleAttMap(MutableMapping):
         self._mapped_attr[item] = value
 
     def __getitem__(self, item):
-        return self._mapped_attr[item]
+        return self._mapped_attr[next(iter(self._mapped_attr))]
 
     def __iter__(self):
         return iter(self._mapped_attr)
