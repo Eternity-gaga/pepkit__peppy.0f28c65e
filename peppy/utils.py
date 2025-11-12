@@ -95,16 +95,6 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
             "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
-    if isinstance(arg, obj_class):
-        return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
-    else:
-        _raise_faulty_arg()
-
 
 def _expandpath(path: str):
     """
