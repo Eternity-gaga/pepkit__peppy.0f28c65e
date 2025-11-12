@@ -1228,8 +1228,9 @@ class Project(MutableMapping):
 
         :return List[str]: names of the columns that consist of sample and subsample identifiers
         """
-        # this property is used solely for documentation purposes
-        return self.sst_index
+        if hasattr(self, 'sst_index'):
+            return self.sst_index
+        return None
 
     @property
     def sample_name_colname(self):
