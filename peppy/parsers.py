@@ -72,7 +72,7 @@ class TableParser:
         """
         Return a string representation of the parser
         """
-        return f"<{self.__class__.__name__}(path={self.path})>"
+        return f"<{self.__class__.__name__}(path='{self.path}')>"
 
 
 class CSVTableParser(TableParser):
