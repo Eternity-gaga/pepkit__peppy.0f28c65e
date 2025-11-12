@@ -19,9 +19,8 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
-
-        return deepcopy(self)
+        import copy
+        return copy.deepcopy(self)
 
     obj.copy = copy
     return obj
@@ -73,7 +72,7 @@ def grab_project_data(prj):
     try:
         return dict(prj[CONFIG_KEY])
     except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+        return {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -113,7 +112,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
