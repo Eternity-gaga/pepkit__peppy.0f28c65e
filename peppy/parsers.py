@@ -41,13 +41,14 @@ class TableParser:
         return self._exts
 
     @property
-    def table(self) -> pd.DataFrame:
+    def table(self) ->pd.DataFrame:
         """
         The parsed table
 
         returns pandas.DataFrame: the parsed sample table
         """
-        return self._table if self._table is not None else self.parse()
+        """TODO: Implement this function"""
+        return self._table
 
     def validate_path(self) -> None:
         """
