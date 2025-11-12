@@ -167,9 +167,40 @@ class Project(MutableMapping):
         )
 
     def __eq__(self, other):
-        return [s.to_dict() for s in self.samples] == [
-            s.to_dict() for s in other.samples
-        ]
+        """Compare two Project objects for equality.
+    
+        Two Projects are considered equal if they have:
+        - The same config file path (or both None)
+        - The same active amendments (or both None)
+        - The same samples (same names and attributes)
+        - The same name and description
+    
+        :param other: Another object to compare with
+        :return bool: True if projects are equal, False otherwise
+        """
+        if self is other:
+            return True
+        if not isinstance(other, Project):
+            return False
+        
+        # Compare basic attributes
+        if self.config_file != other.config_file:
+            return False
+        if self.amendments != other.amendments:
+            return False
+        
+        # Compare samples
+        if len(self.samples) != len(other.samples):
+            return False
+        for s1, s2 in zip(self.samples, other.samples):
+            if s1 != s2:
+                return False
+            
+        # Compare name and description
+        if self.name != other.name or self.description != other.description:
+            return False
+        
+        return True
 
     @classmethod
     def from_pandas(
