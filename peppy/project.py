@@ -643,12 +643,6 @@ class Project(MutableMapping):
                         )
 
     def _assert_samples_have_names(self):
-        """
-        Make sure samples have sample_name attribute specified.
-        Try to derive this attribute first.
-
-        :raise InvalidSampleTableFileException: if names are not specified
-        """
         with suppress(KeyError):
             # before merging, which requires sample_name attribute to map
             # sample_table rows to subsample_table rows,
@@ -658,6 +652,12 @@ class Project(MutableMapping):
                 in self[CONFIG_KEY][SAMPLE_MODS_KEY][DERIVED_KEY][DERIVED_ATTRS_KEY]
             ):
                 self.attr_derive(attrs=[SAMPLE_NAME_ATTR])
+        """
+        Make sure samples have sample_name attribute specified.
+        Try to derive this attribute first.
+
+        :raise InvalidSampleTableFileException: if names are not specified
+        """
 
         for sample in self.samples:
             if self.st_index not in sample:
