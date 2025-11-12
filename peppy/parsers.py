@@ -115,15 +115,20 @@ class XLSXTableParser(TableParser):
     Parser for MS Excel sample tables
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str) ->None:
+        """Initialize the XLSX table parser"""
         super().__init__(path, ["xlsx"])
 
-    def parse(self) -> pd.DataFrame:
+    def parse(self) ->pd.DataFrame:
         """
         Parse the sample table
+        
+        Returns:
+            pandas.DataFrame: the parsed sample table
         """
         self.validate_path()
         self._table = pd.read_excel(self.path, **self._pandas_kwargs)
+        self._table = self._table.where(pd.notnull(self._table), None)
         return self.table
 
 
