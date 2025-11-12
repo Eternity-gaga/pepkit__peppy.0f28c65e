@@ -27,7 +27,9 @@ _LOGGER = getLogger(PKG_NAME)
 
 
 class SafeDict(dict):
+
     def __missing__(self, key):
+        """Return the missing key wrapped in curly braces to preserve the placeholder"""
         return "{" + key + "}"
 
 
@@ -44,12 +46,6 @@ class Sample(SimpleAttMap):
 
         data = dict(series)
         _LOGGER.debug("Sample data: {data}")
-
-        # Attach Project reference
-        try:
-            data_proj = data.pop(PRJ_REF)
-        except (AttributeError, KeyError):
-            data_proj = None
 
         self.update(**data)
 
@@ -135,9 +131,8 @@ class Sample(SimpleAttMap):
             serial.update({"prj": grab_project_data(self[PRJ_REF])})
         return serial
 
-    def to_yaml(
-        self, path: Optional[str] = None, add_prj_ref=False
-    ) -> Union[str, None]:
+    def to_yaml(self, path: Optional[str]=None, add_prj_ref=False) ->Union[str,
+        None]:
         """
         Serializes itself in YAML format. Writes to file if path is provided, else returns string representation.
 
@@ -147,27 +142,14 @@ class Sample(SimpleAttMap):
             Sample object should be included in the YAML representation
         :return str | None: returns string representation of sample yaml or None
         """
-        serial = self.to_dict(add_prj_ref=add_prj_ref)
-        if path:
-            path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
-        else:
-            yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
-            return yaml_data
+        data = self.to_dict(add_prj_ref=add_prj_ref)
+        yaml_str = yaml.safe_dump(data, default_flow_style=False)
+    
+        if path is not None:
+            with open(path, 'w') as f:
+                f.write(yaml_str)
+            return None
+        return yaml_str
 
     def derive_attribute(self, data_sources, attr_name):
         """
@@ -199,7 +181,7 @@ class Sample(SimpleAttMap):
             keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
             if not keys:
                 return [regex]
-            if "$" in regex:
+            if "%" in regex:
                 _LOGGER.warning(
                     "Not all environment variables were populated "
                     "in derived attribute source: {}".format(regex)
@@ -256,11 +238,10 @@ class Sample(SimpleAttMap):
                     if not val_globbed:
                         _LOGGER.debug("No files match the glob: '{}'".format(p))
                     else:
-                        p = val_globbed
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            return outputs if len(outputs) > 0 else outputs[0]
 
         if not data_sources:
             return None
@@ -333,7 +314,7 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        return len(self.to_dict()) + 1
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
@@ -379,7 +360,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return k == PRJ_REF or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
