@@ -765,8 +765,6 @@ class Project(MutableMapping):
                 attribute_value_for_sample = sample.get(attr, "")
                 attribute_values.append(attribute_value_for_sample)
 
-            merged_attributes[attr] = list(flatten(attribute_values))
-
         return merged_attributes
 
     def attr_merge(self):
