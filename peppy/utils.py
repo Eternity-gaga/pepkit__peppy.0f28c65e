@@ -40,9 +40,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
         return maybe_relpath
     # Maybe we have env vars that make the path absolute?
     expanded = expandpath(maybe_relpath)
-    if os.path.isabs(expanded):
-        _LOGGER.debug("Expanded: {}".format(expanded))
-        return expanded
     # Set path to an absolute path, relative to project config.
     config_dirpath = os.path.dirname(cfg_path)
     _LOGGER.debug("config_dirpath: {}".format(config_dirpath))
@@ -67,8 +64,6 @@ def grab_project_data(prj):
     :param Project prj: Project from which to grab data
     :return Mapping: Sample-independent data sections from given Project
     """
-    if not prj:
-        return {}
 
     try:
         return dict(prj[CONFIG_KEY])
