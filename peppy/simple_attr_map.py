@@ -41,10 +41,11 @@ class SimpleAttMap(MutableMapping):
         self._mapped_attr[item] = value
 
     def __getattr__(self, item):
+        """TODO: Implement this function"""
         try:
             return self._mapped_attr[item]
         except KeyError:
-            raise AttributeError(f"Attribute not found: {item}")
+            raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{item}'")
 
     def __eq__(self, other: "SimpleAttMap"):
         return self._mapped_attr == other._mapped_attr
