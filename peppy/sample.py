@@ -248,7 +248,7 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
+            return outputs if len(outputs) > 1 else outputs[0]
             for p in patterns:
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
@@ -260,7 +260,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            outputs = []
 
         if not data_sources:
             return None
@@ -333,7 +333,12 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        """Return the number of public attributes in the sample.
+    
+        Returns:
+            int: Number of public attributes (non-underscore-prefixed keys) in the sample.
+        """
+        return len([k for k in self.keys() if not k.startswith('_')])
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
