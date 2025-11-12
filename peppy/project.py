@@ -1100,11 +1100,6 @@ class Project(MutableMapping):
             msg += f" ({self[CONFIG_FILE_KEY]})"
         if DESC_KEY in self and self[DESC_KEY] is not None:
             msg += f"\n{DESC_KEY}: {self[DESC_KEY]}"
-        try:
-            num_samples = len(self._samples)
-        except (AttributeError, TypeError):
-            _LOGGER.debug("No samples established on project")
-            num_samples = 0
         if num_samples > 0:
             msg = f"{msg}\n{num_samples} samples"
             sample_names = [s[self.st_index] for s in self.samples]
