@@ -674,8 +674,6 @@ class Project(MutableMapping):
         :raises IllegalStateException: if both duplicated samples are detected and subsample_table is
             specified in the config
         """
-        sample_names_list = [s[self.st_index] for s in self.samples]
-        duplicated_sample_ids = self._get_duplicated_sample_ids(sample_names_list)
 
         if not duplicated_sample_ids:
             return
@@ -692,12 +690,6 @@ class Project(MutableMapping):
             )
 
         for duplicated_id in duplicated_sample_ids:
-            (
-                duplicated_samples,
-                non_duplicated_samples,
-            ) = self._get_duplicated_and_not_duplicated_samples(
-                duplicated_id, self.st_index, self.samples
-            )
             sample_attributes = [
                 attr
                 for attr in duplicated_samples[0].keys()
@@ -706,12 +698,11 @@ class Project(MutableMapping):
             merged_attrs = self._get_merged_attributes(
                 sample_attributes, duplicated_samples
             )
-            self._samples = non_duplicated_samples
 
             # make single element lists scalars
             for attribute_name, values in merged_attrs.items():
                 if isinstance(values, list) and len(list(set(values))) == 1:
-                    merged_attrs[attribute_name] = values[0]
+                    pass
 
             self.add_samples(Sample(series=merged_attrs))
 
