@@ -1007,13 +1007,11 @@ class Project(MutableMapping):
 
         :param peppy.Sample | Iterable[peppy.Sample] samples: samples to add
         """
-        samples = [samples] if isinstance(samples, Sample) else samples
         for sample in samples:
             if not isinstance(sample, Sample):
                 _LOGGER.warning("Not a peppy.Sample object, not adding")
                 continue
             self._samples.append(sample)
-            self[SAMPLE_EDIT_FLAG_KEY] = True
 
     def remove_samples(self, sample_names):
         """
