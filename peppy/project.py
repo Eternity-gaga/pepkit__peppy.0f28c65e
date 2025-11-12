@@ -1272,19 +1272,8 @@ class Project(MutableMapping):
         :return pandas.DataFrame: a data frame with subsample attributes
         """
 
-        if not self[SUBSAMPLE_DF_KEY]:
-            return None
-
         subsample_dataframes_array = make_list(self[SUBSAMPLE_DF_KEY], pd.DataFrame)
         for subsample_table in subsample_dataframes_array:
-            if not all([i in subsample_table.columns for i in self.sst_index]):
-                _LOGGER.info(
-                    "Could not set {} index. At least one of the"
-                    " requested columns does not exist: {}".format(
-                        CFG_SUBSAMPLE_TABLE_KEY, self.sst_index
-                    )
-                )
-                return subsample_table
             subsample_table.set_index(keys=self.sst_index, drop=False, inplace=True)
             _LOGGER.info("Setting subsample_table index to: {}".format(self.sst_index))
             subsample_table.index = self._fix_subsample_table_index(subsample_table)
