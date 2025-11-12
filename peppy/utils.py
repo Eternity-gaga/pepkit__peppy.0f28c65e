@@ -19,9 +19,9 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
+        from copy import copy
 
-        return deepcopy(self)
+        return copy(self)
 
     obj.copy = copy
     return obj
@@ -91,8 +91,8 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
 
     def _raise_faulty_arg():
         raise TypeError(
-            "Provided argument has to be a List[{o}] or a {o}, "
-            "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
+            "Provided argument has to be a List[{x}] or a {y}, "
+            "got '{z}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
     if isinstance(arg, obj_class):
