@@ -98,15 +98,17 @@ class TSVTableParser(TableParser):
     Parser for TSV sample tables
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str) ->None:
+        """Initialize the TSV parser with path and supported extensions"""
         super().__init__(path, ["tsv"])
 
-    def parse(self) -> pd.DataFrame:
+    def parse(self) ->pd.DataFrame:
         """
         Parse the sample table
         """
         self.validate_path()
-        self._table = pd.read_csv(self.path, sep="\t", **self._pandas_kwargs)
+        self._table = pd.read_csv(self.path, sep='\t', **self._pandas_kwargs)
+        self._table = self._table.where(pd.notnull(self._table), None)
         return self.table
 
 
