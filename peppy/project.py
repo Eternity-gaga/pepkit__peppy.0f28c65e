@@ -266,14 +266,11 @@ class Project(MutableMapping):
         return self
 
     @classmethod
-    def from_pep_config(
-        cls,
-        cfg: str = None,
-        amendments: Union[str, Iterable[str]] = None,
-        sample_table_index: Union[str, Iterable[str]] = None,
-        subsample_table_index: Union[str, Iterable[str]] = None,
-        defer_samples_creation: bool = False,
-    ):
+    @classmethod
+    def from_pep_config(cls, cfg: str=None, amendments: Union[str, Iterable[str
+        ]]=None, sample_table_index: Union[str, Iterable[str]]=None,
+        subsample_table_index: Union[str, Iterable[str]]=None,
+        defer_samples_creation: bool=False):
         """
         Init a peppy project instance from a yaml file
 
@@ -287,14 +284,14 @@ class Project(MutableMapping):
         :param Iterable[str] amendments: amendments to use within configuration file
         :param bool defer_samples_creation: whether the sample creation should be skipped
         """
-        # TODO: this is just a copy of the __init__ method. It should be refactored
-        return cls(
+        project = cls(
             cfg=cfg,
             amendments=amendments,
             sample_table_index=sample_table_index,
             subsample_table_index=subsample_table_index,
-            defer_samples_creation=defer_samples_creation,
+            defer_samples_creation=defer_samples_creation
         )
+        return project
 
     @classmethod
     def from_sample_yaml(cls, yaml_file: str):
