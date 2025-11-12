@@ -26,7 +26,7 @@ class SimpleAttMap(MutableMapping):
         return self._mapped_attr[item]
 
     def __iter__(self):
-        return iter(self._mapped_attr)
+        return iter(list(self._mapped_attr))
 
     def __len__(self):
         return len(self._mapped_attr)
