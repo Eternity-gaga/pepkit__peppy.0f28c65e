@@ -49,7 +49,7 @@ class TableParser:
         """
         return self._table if self._table is not None else self.parse()
 
-    def validate_path(self) -> None:
+    def validate_path(self) ->None:
         """
         Validate the path to the sample table
 
@@ -57,9 +57,18 @@ class TableParser:
             - check whether extension is supported
             - check whether the file exists
         """
-        if not any(self.path.endswith(ext) for ext in self.extensions):
+        # Get file extension and check if it's supported
+        ext = os.path.splitext(self._path)[1][1:]  # Remove the dot from extension
+        if ext.lower() not in self._exts:
             raise InvalidSampleTableFileException(
-                f"Sample table file format not supported: {self.path}"
+                f"Unsupported file extension: {ext}. "
+                f"Supported extensions: {self._exts}"
+            )
+    
+        # Check if file exists
+        if not os.path.isfile(self._path):
+            raise InvalidSampleTableFileException(
+                f"File not found: {self._path}"
             )
 
     def parse(self) -> pd.DataFrame:
