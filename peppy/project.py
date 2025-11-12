@@ -368,14 +368,20 @@ class Project(MutableMapping):
         """
         Clear all object attributes and initialize again
         """
-        if hasattr(self, "config_file"):
-            cfg_path = getattr(self, "config_file")
-        else:
-            cfg_path = None
-        obj_attributes = self.__dict__.copy().keys()
-        for attr in obj_attributes:
-            delattr(self, attr)
-        self.__init__(cfg=cfg_path)
+        # Store the original config file path
+        cfg_path = self[CONFIG_FILE_KEY]
+    
+        # Clear all attributes
+        self._project_data = {}
+        self._samples = []
+    
+        # Reinitialize with the original config file
+        if cfg_path:
+            self.parse_config_file(cfg_path)
+            self.create_samples(modify=False if self[SAMPLE_TABLE_FILE_KEY] else True)
+            self._sample_table = self._get_table_from_samples(
+                index=self.st_index, initial=True
+            )
 
     def _get_table_from_samples(self, index, initial=False):
         """
