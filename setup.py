@@ -29,7 +29,7 @@ def get_static(name, condition=None):
     if condition is None:
         return static
     else:
-        return [i for i in filter(lambda x: eval(condition), static)]
+        return [i for i in filter(lambda x: eval(condition), [os.path.basename(i) for i in static])]
 
 
 with open(f"{PACKAGE_NAME}/_version.py", "r") as versionfile:
