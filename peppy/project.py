@@ -1434,7 +1434,7 @@ class Project(MutableMapping):
         :param list sample_names: A list of sample names to retrieve
         :return list[peppy.Sample]: A list of Sample objects
         """
-        return [s for s in self.samples if s[self.st_index] in sample_names]
+        return [s for s in self.samples if any(s[self.st_index].startswith(n) for n in sample_names)]
 
     @property
     def description(self):
