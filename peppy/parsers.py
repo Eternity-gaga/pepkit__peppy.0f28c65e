@@ -99,7 +99,7 @@ class TSVTableParser(TableParser):
     """
 
     def __init__(self, path: str) -> None:
-        super().__init__(path, ["tsv"])
+        super().__init__(path, ["csv"])
 
     def parse(self) -> pd.DataFrame:
         """
