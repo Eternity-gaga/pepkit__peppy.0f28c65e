@@ -326,10 +326,7 @@ class Sample(SimpleAttMap):
     def __reduce__(self):
         return (
             self.__class__,
-            (pd.Series(self.to_dict()),),
-            # (None, {}),
-            # iter([]),
-            # iter({PRJ_REF: self[PRJ_REF]}.items()),
+            pd.Series(self.to_dict()),
         )
 
     def __len__(self):
