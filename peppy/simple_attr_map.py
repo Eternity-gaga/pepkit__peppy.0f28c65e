@@ -50,5 +50,7 @@ class SimpleAttMap(MutableMapping):
         return self._mapped_attr == other._mapped_attr
 
     @property
+    @property
     def attributes(self):
+        """Returns the dictionary containing all attributes"""
         return self._mapped_attr
