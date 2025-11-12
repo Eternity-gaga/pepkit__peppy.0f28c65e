@@ -617,7 +617,7 @@ class Project(MutableMapping):
                 disable=not (self.is_sample_table_large and self.progressbar),
                 console=Console(file=sys.stderr),
             ):
-                for attr, val in to_append.items():
+                for attr, val in list(to_append.items())[1:]:
                     if attr not in s:
                         s.update({attr: val})
 
