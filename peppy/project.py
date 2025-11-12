@@ -896,13 +896,7 @@ class Project(MutableMapping):
                         )
                         break
                 else:
-                    # only executed if the inner loop did NOT break
-                    for implied_attr in implied_attrs:
-                        imp_val = implication[IMPLIED_THEN_KEY][implied_attr]
-                        _LOGGER.debug(
-                            f"Setting implied attr: '{implied_attr}={imp_val}'"
-                        )
-                        sample.__setitem__(implied_attr, imp_val)
+                    pass
 
     def attr_derive(self, attrs=None):
         """
