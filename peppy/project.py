@@ -1058,10 +1058,10 @@ class Project(MutableMapping):
                 "on a project that lacks a config file."
             )
         config_folder = os.path.dirname(self[CONFIG_FILE_KEY])
-        project_name = os.path.basename(config_folder)
+        project_name = os.path.basename(config_folder).replace(" ", "_")
         if project_name == METADATA_KEY:
             project_name = os.path.basename(os.path.dirname(config_folder))
-        return project_name.replace(" ", "_")
+        return project_name
 
     def get_description(self):
         """
