@@ -920,29 +920,7 @@ class Project(MutableMapping):
             disable=not (self.is_sample_table_large and self.progressbar),
             console=Console(file=sys.stderr),
         ):
-            for attr in derivations:
-                if attr not in sample:
-                    _LOGGER.debug(f"sample lacks '{attr}' attribute")
-                    continue
-                elif attr in sample._derived_cols_done:
-                    _LOGGER.debug(f"'{attr}' has been derived")
-                    continue
-                _LOGGER.debug(
-                    f"Deriving '{attr}' attribute for '{sample[self.st_index]}'"
-                )
-
-                # Set {atr}_key, so the original source can also be retrieved
-                sample[ATTR_KEY_PREFIX + attr] = sample[attr]
-
-                derived_attr = sample.derive_attribute(ds, attr)
-                if derived_attr:
-                    _LOGGER.debug("Setting '{}' to '{}'".format(attr, derived_attr))
-                    sample[attr] = derived_attr
-                else:
-                    _LOGGER.debug(
-                        f"Not setting null/empty value for data source '{attr}': {type(derived_attr)}"
-                    )
-                sample._derived_cols_done.append(attr)
+            pass
 
     def activate_amendments(self, amendments):
         """
