@@ -117,18 +117,6 @@ class Sample(SimpleAttMap):
                 }
             if isinstance(obj, set):
                 return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
