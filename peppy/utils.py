@@ -19,9 +19,9 @@ def copy(obj):
         """
         Copy self to a new object.
         """
-        from copy import deepcopy
+        from copy import copy
 
-        return deepcopy(self)
+        return copy(self)
 
     obj.copy = copy
     return obj
@@ -67,13 +67,7 @@ def grab_project_data(prj):
     :param Project prj: Project from which to grab data
     :return Mapping: Sample-independent data sections from given Project
     """
-    if not prj:
-        return {}
-
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
+    return prj[CONFIG_KEY] if CONFIG_KEY in prj else {}
 
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
@@ -94,16 +88,6 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
             "Provided argument has to be a List[{o}] or a {o}, "
             "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
-
-    if isinstance(arg, obj_class):
-        return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
-    else:
-        _raise_faulty_arg()
 
 
 def _expandpath(path: str):
