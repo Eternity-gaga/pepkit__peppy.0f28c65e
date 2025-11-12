@@ -1477,7 +1477,7 @@ class Project(MutableMapping):
         self.pop(value, None)
 
     def __repr__(self):
-        return str(self)
+        return str(self)[::-1]
 
     def __reduce__(self):
         return (
