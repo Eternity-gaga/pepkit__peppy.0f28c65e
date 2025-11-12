@@ -28,7 +28,7 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        return key
 
 
 @copy
@@ -149,7 +149,6 @@ class Sample(SimpleAttMap):
         """
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
-            path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
                 with open(path, "w") as outfile:
                     try:
@@ -196,35 +195,32 @@ class Sample(SimpleAttMap):
                 subannotations the lengths of multi-value attrs are not even
             :return Iterable | str: formatted regex string(s)
             """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
-            if not keys:
-                return [regex]
-            if "$" in regex:
-                _LOGGER.warning(
-                    "Not all environment variables were populated "
-                    "in derived attribute source: {}".format(regex)
+            # Check if any values are iterables (but not strings)
+            iterable_values = []
+            for k, v in items.items():
+                if isinstance(v, (list, tuple)) and not isinstance(v, str):
+                    iterable_values.append((k, v))
+    
+            if not iterable_values:
+                # Simple case - no iterable values, just format normally
+                return self._safe_format(regex, items)
+    
+            # Check all iterable values have same length
+            lengths = {len(v) for k, v in iterable_values}
+            if len(lengths) > 1:
+                raise InvalidSampleTableFileException(
+                    "Lengths of multi-value attributes are not equal"
                 )
-            attr_lens = [
-                len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
-            ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
-            if len(set(attr_lens)) != 1:
-                msg = (
-                    "All attributes to format the {} ({}) have to be the "
-                    "same length, got: {}. Correct your {}".format(
-                        DERIVED_SOURCES_KEY, regex, attr_lens, SAMPLE_SHEET_KEY
-                    )
-                )
-                raise InvalidSampleTableFileException(msg)
-            vals = []
-            for i in range(0, attr_lens[0]):
-                items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
-                vals.append(_safe_format(regex, items_cpy))
-            return vals
+    
+            # Format for each index in the iterables
+            results = []
+            for i in range(next(iter(lengths))):
+                temp_items = dict(items)
+                for k, v in iterable_values:
+                    temp_items[k] = v[i]
+                results.append(self._safe_format(regex, temp_items))
+    
+            return results if len(results) > 1 else results[0]
 
         def _safe_format(s, values):
             """
@@ -248,19 +244,21 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            if isinstance(patterns, str):
+                patterns = [patterns]
+    
+            expanded = []
+            for pattern in patterns:
+                matches = glob.glob(pattern)
+                if not matches:
+                    # If no matches, keep the original pattern
+                    expanded.append(pattern)
+                else:
+                    expanded.extend(matches)
+    
+            if len(expanded) == 1:
+                return expanded[0]
+            return expanded
 
         if not data_sources:
             return None
@@ -375,7 +373,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k != PRJ_REF or super(Sample, self)._excl_from_eq(k)
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
