@@ -626,7 +626,6 @@ class Project(MutableMapping):
         Copy attribute values for all samples to a new one
         """
         if self._modifier_exists(DUPLICATED_KEY):
-            synonyms = self[CONFIG_KEY][SAMPLE_MODS_KEY][DUPLICATED_KEY]
             _LOGGER.debug(f"Applying synonyms: {synonyms}")
             for sample in track(
                 self.samples,
