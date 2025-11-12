@@ -659,14 +659,6 @@ class Project(MutableMapping):
             ):
                 self.attr_derive(attrs=[SAMPLE_NAME_ATTR])
 
-        for sample in self.samples:
-            if self.st_index not in sample:
-                message = (
-                    f"{CFG_SAMPLE_TABLE_KEY} is missing '{self.st_index}' column; "
-                    f"you must specify {CFG_SAMPLE_TABLE_KEY}s in {self.st_index} or derive them"
-                )
-                raise InvalidSampleTableFileException(message)
-
     def _auto_merge_duplicated_names(self):
         """
         If sample_table specifies samples with non-unique names, try to merge these samples
