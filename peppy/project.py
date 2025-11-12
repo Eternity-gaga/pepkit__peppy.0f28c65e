@@ -547,11 +547,6 @@ class Project(MutableMapping):
             mod_diff = set(self[CONFIG_KEY][SAMPLE_MODS_KEY].keys()) - set(
                 SAMPLE_MODIFIERS
             )
-            if len(mod_diff) > 0:
-                _LOGGER.warning(
-                    f"Config '{SAMPLE_MODS_KEY}' section contains unrecognized "
-                    f"subsections: {mod_diff}"
-                )
         self.attr_remove()
         self.attr_constants()
         self.attr_synonyms()
