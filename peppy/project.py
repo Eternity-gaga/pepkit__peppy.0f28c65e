@@ -337,15 +337,9 @@ class Project(MutableMapping):
             try:
                 self[ORIGINAL_CONFIG_KEY][NAME_KEY] = self.name
             except NotImplementedError:
-                self[ORIGINAL_CONFIG_KEY][NAME_KEY] = "unnamed"
+                pass
             self[ORIGINAL_CONFIG_KEY][DESC_KEY] = self.description
-            p_dict = {
-                SAMPLE_RAW_DICT_KEY: self[SAMPLE_DF_KEY].to_dict(orient=orient),
-                CONFIG_KEY: dict(self[ORIGINAL_CONFIG_KEY]),
-                SUBSAMPLE_RAW_LIST_KEY: sub_df,
-            }
         else:
-            p_dict = self.config.copy()
             p_dict["_samples"] = [s.to_dict() for s in self.samples]
 
         return p_dict
