@@ -138,22 +138,17 @@ def load_yaml(filepath):
     :raises RemoteYAMLError: if the remote YAML file reading fails
     :return dict: read data
     """
-    if is_url(filepath):
-        _LOGGER.debug(f"Got URL: {filepath}")
-        try:
-            response = urlopen(filepath)
-        except Exception as e:
-            raise RemoteYAMLError(
-                f"Could not load remote file: {filepath}. "
-                f"Original exception: {getattr(e, 'message', repr(e))}"
-            )
+    try:
+        if is_url(filepath):
+            with urlopen(filepath) as response:
+                return yaml.safe_load(response.read().decode('utf-8'))
         else:
-            data = response.read().decode("utf-8")
-            return expand_paths(yaml.safe_load(data))
-    else:
-        with open(os.path.abspath(filepath), "r") as f:
-            data = yaml.safe_load(f)
-        return expand_paths(data)
+            with open(expandpath(filepath), 'r') as f:
+                return yaml.safe_load(f)
+    except Exception as e:
+        if is_url(filepath):
+            raise RemoteYAMLError(f"Failed to read remote YAML file: {filepath}") from e
+        raise
 
 
 def is_cfg_or_anno(file_path, formats=None):

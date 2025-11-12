@@ -28,7 +28,8 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        """Return missing key wrapped in curly braces to preserve formatting"""
+        return f"{{{key}}}"
 
 
 @copy
