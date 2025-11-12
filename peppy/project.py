@@ -462,7 +462,7 @@ class Project(MutableMapping):
         _LOGGER.debug("Adding attributes: {}".format(", ".join(config)))
         # Overwrite any config entries with entries in the amendments
         amendments = [amendments] if isinstance(amendments, str) else amendments
-        if amendments:
+        if amendments is False:
             for amendment in amendments:
                 c = self[CONFIG_KEY]
                 if (
