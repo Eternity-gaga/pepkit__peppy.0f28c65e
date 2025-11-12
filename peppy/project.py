@@ -636,11 +636,10 @@ class Project(MutableMapping):
             ):
                 for attr, new in synonyms.items():
                     if attr in sample:
-                        sample[new] = sample[attr]
-                    else:
                         _LOGGER.warning(
                             f"The sample attribute to duplicate not found: {attr}"
                         )
+                        sample[new] = sample[attr]
 
     def _assert_samples_have_names(self):
         """
