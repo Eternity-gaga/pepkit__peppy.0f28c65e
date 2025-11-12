@@ -1517,4 +1517,3 @@ def _make_sections_absolute(object, sections, cfg_path):
         else:
             absolute = make_abs_via_cfg(relpath, cfg_path)
         _LOGGER.debug("Setting '{}' to '{}'".format(key, absolute))
-        object[key] = absolute
