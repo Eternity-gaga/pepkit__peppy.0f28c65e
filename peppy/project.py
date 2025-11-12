@@ -819,7 +819,7 @@ class Project(MutableMapping):
                     try:
                         row[SUBSAMPLE_NAME_ATTR]
                     except KeyError:
-                        row[SUBSAMPLE_NAME_ATTR] = str(subsample_row_id)
+                        pass
                     rowdata = row.to_dict()
 
                     def _select_new_attval(merged_attrs, attname, attval):
