@@ -788,7 +788,7 @@ class Project(MutableMapping):
             for sample in track(
                 self.samples,
                 description=f"Merging subsamples, adding sample attrs: {', '.join(subsample_table.keys())}",
-                disable=not (self.is_sample_table_large and self.progressbar),
+                disable=not (self.progressbar and self.is_sample_table_large),
                 console=Console(file=sys.stderr),
             ):
                 sample_colname = self.st_index
