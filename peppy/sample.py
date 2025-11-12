@@ -150,21 +150,16 @@ class Sample(SimpleAttMap):
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
             path = os.path.expandvars(path)
-            if os.path.exists(os.path.dirname(path)):
-                with open(path, "w") as outfile:
-                    try:
-                        yaml_data = yaml.safe_dump(serial, default_flow_style=False)
-                    except yaml.representer.RepresenterError:
-                        _LOGGER.error("Serialized sample data: {}".format(serial))
-                        raise
-                    outfile.write(yaml_data)
-                    _LOGGER.debug("Sample data written to: {}".format(path))
-            else:
-                _LOGGER.warning(
-                    "Could not write sample data to: {}. "
-                    "Directory does not exist".format(path)
-                )
-                return
+            if not os.path.exists(os.path.dirname(path)):
+                os.makedirs(os.path.dirname(path))
+            with open(path, "w") as outfile:
+                try:
+                    yaml_data = yaml.safe_dump(serial, default_flow_style=False)
+                except yaml.representer.RepresenterError:
+                    _LOGGER.error("Serialized sample data: {}".format(serial))
+                    raise
+                outfile.write(yaml_data)
+                _LOGGER.debug("Sample data written to: {}".format(path))
         else:
             yaml_data = yaml.safe_dump(serial, stream=None, default_flow_style=False)
             return yaml_data
