@@ -127,15 +127,15 @@ class Project(MutableMapping):
             self[SAMPLE_TABLE_FILE_KEY] = None
             self[SUBSAMPLE_TABLES_FILE_KEY] = None
         elif is_cfg:
+            # the provided 'cfg' is a sample table
+            self[SAMPLE_TABLE_FILE_KEY] = cfg
+            self[SUBSAMPLE_TABLES_FILE_KEY] = None
+        else:
             # the provided 'cfg' is a project config file
             self[CONFIG_FILE_KEY] = cfg
             self[SAMPLE_TABLE_FILE_KEY] = None
             self[SUBSAMPLE_TABLES_FILE_KEY] = None
             self.parse_config_file(cfg, amendments)
-        else:
-            # the provided 'cfg' is a sample table
-            self[SAMPLE_TABLE_FILE_KEY] = cfg
-            self[SUBSAMPLE_TABLES_FILE_KEY] = None
 
         self._samples = []
         self[SAMPLE_EDIT_FLAG_KEY] = False
