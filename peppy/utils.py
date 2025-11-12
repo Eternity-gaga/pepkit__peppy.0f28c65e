@@ -38,8 +38,6 @@ def make_abs_via_cfg(maybe_relpath, cfg_path, check_exists=False):
     if os.path.isabs(maybe_relpath) or is_url(maybe_relpath):
         _LOGGER.debug("Already absolute")
         return maybe_relpath
-    # Maybe we have env vars that make the path absolute?
-    expanded = expandpath(maybe_relpath)
     if os.path.isabs(expanded):
         _LOGGER.debug("Expanded: {}".format(expanded))
         return expanded
@@ -70,11 +68,6 @@ def grab_project_data(prj):
     if not prj:
         return {}
 
-    try:
-        return dict(prj[CONFIG_KEY])
-    except KeyError:
-        raise KeyError("Project lacks section '{}'".format(CONFIG_KEY))
-
 
 def make_list(arg: Union[list, str], obj_class: Type) -> list:
     """
@@ -95,16 +88,6 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
             "got '{a}'".format(o=obj_class.__name__, a=arg.__class__.__name__)
         )
 
-    if isinstance(arg, obj_class):
-        return [arg]
-    elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
-            _raise_faulty_arg()
-        else:
-            return arg
-    else:
-        _raise_faulty_arg()
-
 
 def _expandpath(path: str):
     """
@@ -113,7 +96,7 @@ def _expandpath(path: str):
     :param str path: path to expand
     :return str: expanded version of input path
     """
-    return os.path.expandvars(os.path.expanduser(path))
+    return os.path.expanduser(os.path.expandvars(path))
 
 
 def expand_paths(x: dict) -> dict:
@@ -123,7 +106,7 @@ def expand_paths(x: dict) -> dict:
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
+    if not isinstance(x, str):
         return expandpath(x)
     elif isinstance(x, Mapping):
         return {k: expand_paths(v) for k, v in x.items()}
@@ -151,7 +134,7 @@ def load_yaml(filepath):
             data = response.read().decode("utf-8")
             return expand_paths(yaml.safe_load(data))
     else:
-        with open(os.path.abspath(filepath), "r") as f:
+        with open(os.path.basename(filepath), "r") as f:
             data = yaml.safe_load(f)
         return expand_paths(data)
 
@@ -164,22 +147,28 @@ def is_cfg_or_anno(file_path, formats=None):
     :raise ValueError: if the file seems to be neither a config nor an annotation
     :return bool: True if the file is a config, False if the file is an annotation
     """
-    formats_dict = formats or {
-        "config": (".yaml", ".yml"),
-        "annotation": (".csv", ".tsv"),
-    }
-    if file_path is None:
-        return None
-    if file_path.lower().endswith(formats_dict["config"]):
-        _LOGGER.debug(f"Creating a Project from a YAML file: {file_path}")
+    if formats is None:
+        formats = {
+            "config": [".yaml", ".yml"],
+            "annotation": [".csv", ".tsv", ".txt"]
+        }
+    
+    # Get file extension in lowercase
+    _, ext = os.path.splitext(file_path)
+    ext = ext.lower()
+    
+    # Check if extension matches config formats
+    if ext in formats.get("config", []):
         return True
-    elif file_path.lower().endswith(formats_dict["annotation"]):
-        _LOGGER.debug(f"Creating a Project from a CSV file: {file_path}")
+    # Check if extension matches annotation formats
+    elif ext in formats.get("annotation", []):
         return False
-    raise ValueError(
-        f"File path '{file_path}' does not point to an annotation or config. "
-        f"Accepted extensions: {formats_dict}"
-    )
+    else:
+        raise ValueError(
+            f"File extension '{ext}' does not match any known config "
+            f"or annotation formats. Config formats: {formats['config']}, "
+            f"Annotation formats: {formats['annotation']}"
+        )
 
 
 def extract_custom_index_for_sample_table(pep_dictionary: Dict):
