@@ -1434,7 +1434,25 @@ class Project(MutableMapping):
         :param list sample_names: A list of sample names to retrieve
         :return list[peppy.Sample]: A list of Sample objects
         """
-        return [s for s in self.samples if s[self.st_index] in sample_names]
+        if not sample_names:
+            return []
+    
+        # Convert single string to list if needed
+        sample_names = [sample_names] if isinstance(sample_names, str) else sample_names
+    
+        # Get all samples where the sample name (from st_index) is in the requested names
+        matching_samples = [
+            sample for sample in self.samples 
+            if sample[self.st_index] in sample_names
+        ]
+    
+        # Check if we found all requested samples
+        found_names = {sample[self.st_index] for sample in matching_samples}
+        missing = set(sample_names) - found_names
+        if missing:
+            _LOGGER.warning(f"Could not find samples: {', '.join(missing)}")
+    
+        return matching_samples
 
     @property
     def description(self):
