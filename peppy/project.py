@@ -471,12 +471,6 @@ class Project(MutableMapping):
                     and c[PROJ_MODS_KEY][AMENDMENTS_KEY] is not None
                 ):
                     _LOGGER.debug("Adding entries for amendment '{}'".format(amendment))
-                    try:
-                        amends = c[PROJ_MODS_KEY][AMENDMENTS_KEY][amendment]
-                    except KeyError:
-                        raise MissingAmendmentError(
-                            amendment, c[PROJ_MODS_KEY][AMENDMENTS_KEY]
-                        )
                     _LOGGER.debug("Updating with: {}".format(amends))
                     self[CONFIG_KEY].update(**amends)
                     _LOGGER.info("Using amendments: {}".format(amendment))
