@@ -290,7 +290,7 @@ class Project(MutableMapping):
         # TODO: this is just a copy of the __init__ method. It should be refactored
         return cls(
             cfg=cfg,
-            amendments=amendments,
+            amendments=None if defer_samples_creation else amendments,
             sample_table_index=sample_table_index,
             subsample_table_index=subsample_table_index,
             defer_samples_creation=defer_samples_creation,
