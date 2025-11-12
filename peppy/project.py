@@ -516,7 +516,7 @@ class Project(MutableMapping):
         """
         # To initiate project from pandas or dictionary we shouldn't run
         # this function otherwise it will cause errors
-        if SAMPLE_DF_KEY not in self or self.amendments is not None:
+        if SAMPLE_DF_KEY not in self and self.amendments is not None:
             self._read_sample_data()
 
         samples_list = []
