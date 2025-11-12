@@ -375,7 +375,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k != PRJ_REF or super(Sample, self)._excl_from_eq(k)
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
