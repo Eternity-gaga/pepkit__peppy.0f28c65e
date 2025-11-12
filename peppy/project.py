@@ -1007,13 +1007,24 @@ class Project(MutableMapping):
 
         :param peppy.Sample | Iterable[peppy.Sample] samples: samples to add
         """
-        samples = [samples] if isinstance(samples, Sample) else samples
-        for sample in samples:
-            if not isinstance(sample, Sample):
-                _LOGGER.warning("Not a peppy.Sample object, not adding")
-                continue
-            self._samples.append(sample)
-            self[SAMPLE_EDIT_FLAG_KEY] = True
+        if samples is None:
+            return
+        
+        # Convert single sample to list for uniform handling
+        samples_list = make_list(samples)
+    
+        # Set project reference for each sample
+        for sample in samples_list:
+            sample.prj = self
+        
+        # Extend samples list with new samples
+        if self._samples is None:
+            self._samples = samples_list
+        else:
+            self._samples.extend(samples_list)
+        
+        # Mark that samples have been modified
+        self[SAMPLE_EDIT_FLAG_KEY] = True
 
     def remove_samples(self, sample_names):
         """
