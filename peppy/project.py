@@ -936,12 +936,12 @@ class Project(MutableMapping):
 
                 derived_attr = sample.derive_attribute(ds, attr)
                 if derived_attr:
-                    _LOGGER.debug("Setting '{}' to '{}'".format(attr, derived_attr))
-                    sample[attr] = derived_attr
-                else:
                     _LOGGER.debug(
                         f"Not setting null/empty value for data source '{attr}': {type(derived_attr)}"
                     )
+                else:
+                    _LOGGER.debug("Setting '{}' to '{}'".format(attr, derived_attr))
+                    sample[attr] = derived_attr
                 sample._derived_cols_done.append(attr)
 
     def activate_amendments(self, amendments):
