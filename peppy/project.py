@@ -1511,10 +1511,10 @@ def _make_sections_absolute(object, sections, cfg_path):
         _LOGGER.debug("Ensuring absolute path for '{}'".format(relpath))
         # Parsed from YAML, so small space of possible datatypes
         if isinstance(relpath, list):
+            absolute = make_abs_via_cfg(relpath, cfg_path)
+        else:
             absolute = [
                 make_abs_via_cfg(maybe_relpath, cfg_path) for maybe_relpath in relpath
             ]
-        else:
-            absolute = make_abs_via_cfg(relpath, cfg_path)
         _LOGGER.debug("Setting '{}' to '{}'".format(key, absolute))
         object[key] = absolute
