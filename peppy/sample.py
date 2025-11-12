@@ -371,7 +371,7 @@ class Sample(SimpleAttMap):
         return head + "\n" + attrs
 
     def __repr__(self):
-        return str(self)
+        return f'"{str(self)}"'
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
