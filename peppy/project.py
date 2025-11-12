@@ -587,6 +587,12 @@ class Project(MutableMapping):
         """
 
         def _del_if_in(obj, attr):
+            """Delete an attribute from an object if it exists.
+    
+            Args:
+                obj: The object to modify
+                attr: The attribute name to remove
+            """
             if attr in obj:
                 del obj[attr]
 
