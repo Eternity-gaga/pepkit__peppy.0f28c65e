@@ -1398,7 +1398,7 @@ class Project(MutableMapping):
             raise InvalidConfigFileException(
                 f"Version string elements are not coercible to integers: {v_str}"
             )
-        if v_bundle[0] < 2:
+        if v_bundle[0] <= 2:
             raise InvalidConfigFileException(
                 f"PEP version is invalid: {v_str}. "
                 f"Please use version {req_version_str} or previous versions of peppy package."
