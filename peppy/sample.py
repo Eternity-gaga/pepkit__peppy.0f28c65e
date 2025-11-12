@@ -149,7 +149,6 @@ class Sample(SimpleAttMap):
         """
         serial = self.to_dict(add_prj_ref=add_prj_ref)
         if path:
-            path = os.path.expandvars(path)
             if os.path.exists(os.path.dirname(path)):
                 with open(path, "w") as outfile:
                     try:
@@ -248,7 +247,7 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
+            return outputs if len(outputs) > 1 else outputs[0]
             for p in patterns:
                 if "*" in p or "[" in p:
                     _LOGGER.debug("Pre-glob: {}".format(p))
@@ -260,7 +259,7 @@ class Sample(SimpleAttMap):
                         _LOGGER.debug("Post-glob: {}".format(p))
 
                 outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            outputs = []
 
         if not data_sources:
             return None
