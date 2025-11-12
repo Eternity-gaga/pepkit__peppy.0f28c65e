@@ -1295,17 +1295,19 @@ class Project(MutableMapping):
         )
 
     @staticmethod
+    @staticmethod
     def _fix_subsample_table_index(subsample_table):
-        new_levels = []
-        current_levels = getattr(subsample_table.index, "levels", [])
-
-        for index in current_levels:
-            new_levels.append(index.astype(str))
-
-        if current_levels:
-            subsample_table.index = subsample_table.index.set_levels(new_levels)
-
-        return subsample_table.index
+        """Fix formatting of subsample table index to ensure proper structure.
+    
+        Args:
+            subsample_table: pandas.DataFrame whose index needs fixing
+        
+        Returns:
+            Properly formatted index for the subsample table
+        """
+        if isinstance(subsample_table.index, pd.MultiIndex):
+            return subsample_table.index
+        return pd.Index([str(i) if not pd.isna(i) else "" for i in subsample_table.index])
 
     @property
     def is_sample_table_large(self):
