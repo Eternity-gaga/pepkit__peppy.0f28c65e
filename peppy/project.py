@@ -1477,7 +1477,19 @@ class Project(MutableMapping):
         self.pop(value, None)
 
     def __repr__(self):
-        return str(self)
+        """Return an unambiguous string representation of the Project."""
+        parts = []
+        if NAME_KEY in self and self[NAME_KEY] is not None:
+            parts.append(f"name='{self[NAME_KEY]}'")
+        if CONFIG_FILE_KEY in self and self[CONFIG_FILE_KEY] is not None:
+            parts.append(f"cfg='{self[CONFIG_FILE_KEY]}'")
+        if self.amendments:
+            parts.append(f"amendments={self.amendments}")
+    
+        num_samples = len(self._samples) if hasattr(self, '_samples') and self._samples is not None else 0
+        parts.append(f"samples={num_samples}")
+    
+        return f"Project({', '.join(parts)})"
 
     def __reduce__(self):
         return (
