@@ -68,11 +68,12 @@ class TableParser:
         """
         raise NotImplementedError
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         """
         Return a string representation of the parser
         """
-        return f"<{self.__class__.__name__}(path={self.path})>"
+        parsed_status = "parsed" if self._table is not None else "not parsed"
+        return f"{self.__class__.__name__}(path='{self._path}', extensions={self._exts}, status='{parsed_status}')"
 
 
 class CSVTableParser(TableParser):
