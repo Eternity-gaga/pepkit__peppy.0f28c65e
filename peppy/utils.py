@@ -116,18 +116,22 @@ def _expandpath(path: str):
     return os.path.expandvars(os.path.expanduser(path))
 
 
-def expand_paths(x: dict) -> dict:
+def expand_paths(x: dict) ->dict:
     """
     Recursively expand paths in a dict.
 
     :param dict x: dict to expand
     :return dict: dict with expanded paths
     """
-    if isinstance(x, str):
-        return expandpath(x)
-    elif isinstance(x, Mapping):
-        return {k: expand_paths(v) for k, v in x.items()}
-    return x
+    expanded = {}
+    for key, value in x.items():
+        if isinstance(value, dict):
+            expanded[key] = expand_paths(value)
+        elif isinstance(value, str):
+            expanded[key] = _expandpath(value)
+        else:
+            expanded[key] = value
+    return expanded
 
 
 def load_yaml(filepath):
