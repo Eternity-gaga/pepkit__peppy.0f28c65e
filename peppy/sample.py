@@ -383,7 +383,7 @@ class Sample(SimpleAttMap):
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
-        return (pd.DataFrame,)
+        return (pd.DataFrame, pd.Series)
 
     def _try_touch_samples(self):
         """
