@@ -28,7 +28,8 @@ _LOGGER = getLogger(PKG_NAME)
 
 class SafeDict(dict):
     def __missing__(self, key):
-        return "{" + key + "}"
+        """Return missing key wrapped in curly braces to preserve formatting"""
+        return f"{{{key}}}"
 
 
 @copy
@@ -95,45 +96,19 @@ class Sample(SimpleAttMap):
             Sample object should be included in the YAML representation
         :return dict: dict representation of this Sample
         """
-
-        def _obj2dict(obj, name=None):
-            """
-            Build representation of object as a dict, recursively
-            for all objects that might be attributes of self.
-
-            :param object obj: what to serialize to write to YAML.
-            :param str name: name of the object to represent.
-            :param Iterable[str] to_skip: names of attributes to ignore.
-            """
-            if name:
-                _LOGGER.log(5, "Converting to dict: {name}")
-            if isinstance(obj, list):
-                return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Mapping):
-                return {
-                    k: _obj2dict(v, name=k)
-                    for k, v in obj.items()
-                    if not k.startswith("_")
-                }
-            if isinstance(obj, set):
-                return [_obj2dict(i) for i in obj]
-            elif isinstance(obj, Series):
-                _LOGGER.warning("Serializing series as mapping, not array-like")
-                return obj.to_dict()
-            elif hasattr(obj, "dtype"):  # numpy data types
-                # TODO: this fails with ValueError for multi-element array.
-                return obj.item()
-            elif isnull(obj):
-                # Missing values as evaluated by pandas.isnull().
-                # This gets correctly written into yaml.
-                return None
+        d = {}
+        for k, v in self.items():
+            if k == PRJ_REF and not add_prj_ref:
+                continue
+            if isinstance(v, self._excl_classes_from_todict()):
+                continue
+            if isinstance(v, Series):
+                d[k] = v.to_dict()
+            elif isnull(v):
+                d[k] = None
             else:
-                return obj
-
-        serial = _obj2dict(self)
-        if add_prj_ref:
-            serial.update({"prj": grab_project_data(self[PRJ_REF])})
-        return serial
+                d[k] = v
+        return d
 
     def to_yaml(
         self, path: Optional[str] = None, add_prj_ref=False
@@ -207,8 +182,6 @@ class Sample(SimpleAttMap):
             attr_lens = [
                 len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
             ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
             if len(set(attr_lens)) != 1:
                 msg = (
                     "All attributes to format the {} ({}) have to be the "
@@ -221,8 +194,7 @@ class Sample(SimpleAttMap):
             for i in range(0, attr_lens[0]):
                 items_cpy = cp(items)
                 for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
+                    pass
                 vals.append(_safe_format(regex, items_cpy))
             return vals
 
@@ -248,19 +220,21 @@ class Sample(SimpleAttMap):
             :param Iterable[str] patterns: patterns to expand
             :return str | Iterable[str]: expanded patterns
             """
-            outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
+            if isinstance(patterns, str):
+                patterns = [patterns]
+    
+            expanded = []
+            for pattern in patterns:
+                matches = glob.glob(pattern)
+                if not matches:
+                    # If no matches, keep the original pattern
+                    expanded.append(pattern)
+                else:
+                    expanded.extend(matches)
+    
+            if len(expanded) == 1:
+                return expanded[0]
+            return expanded
 
         if not data_sources:
             return None
@@ -375,7 +349,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_eq(self, k):
         """Exclude the Project reference from object comparison."""
-        return k == PRJ_REF or super(Sample, self)._excl_from_eq(k)
+        return k != PRJ_REF or super(Sample, self)._excl_from_eq(k)
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
