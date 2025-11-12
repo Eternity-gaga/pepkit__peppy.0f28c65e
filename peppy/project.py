@@ -1254,14 +1254,9 @@ class Project(MutableMapping):
 
         :return pandas.DataFrame: a data frame with current samples attributes
         """
-        if self[SAMPLE_EDIT_FLAG_KEY]:
-            _LOGGER.debug("Generating new sample_table DataFrame")
+        if self[SAMPLE_EDIT_FLAG_KEY] or SAMPLE_DF_KEY not in self:
+            self._sample_table = self._get_table_from_samples(index=self.st_index)
             self[SAMPLE_EDIT_FLAG_KEY] = False
-            new_df = self._get_table_from_samples(index=self.st_index)
-            self._sample_table = new_df
-            return new_df
-
-        _LOGGER.debug("Returning stashed sample_table DataFrame")
         return self._sample_table
 
     @property
