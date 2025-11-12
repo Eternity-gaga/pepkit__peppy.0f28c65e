@@ -501,11 +501,6 @@ class Project(MutableMapping):
             if SAMPLE_TABLE_INDEX_KEY in config
             else SAMPLE_NAME_ATTR
         )
-        self.sst_index = (
-            config[SUBSAMPLE_TABLE_INDEX_KEY]
-            if SUBSAMPLE_TABLE_INDEX_KEY in config
-            else SUBSAMPLE_NAME_ATTR
-        )
         return None
 
     def load_samples(self):
