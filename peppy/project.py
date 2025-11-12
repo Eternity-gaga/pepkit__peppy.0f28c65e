@@ -1141,21 +1141,18 @@ class Project(MutableMapping):
         return self[ACTIVE_AMENDMENTS_KEY] if ACTIVE_AMENDMENTS_KEY in self else None
 
     @property
+    @property
     def list_amendments(self):
         """
         Return a list of available amendments or None if not declared
 
         :return Iterable[str]: a list of available amendment names
         """
-        try:
+        if (CONFIG_KEY in self and 
+            PROJ_MODS_KEY in self[CONFIG_KEY] and 
+            AMENDMENTS_KEY in self[CONFIG_KEY][PROJ_MODS_KEY]):
             return list(self[CONFIG_KEY][PROJ_MODS_KEY][AMENDMENTS_KEY].keys())
-        except Exception as e:
-            _LOGGER.debug(
-                "Could not retrieve available amendments: {}".format(
-                    getattr(e, "message", repr(e))
-                )
-            )
-            return None
+        return None
 
     @property
     def config(self):
