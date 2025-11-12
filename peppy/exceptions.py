@@ -31,7 +31,6 @@ class IllegalStateException(PeppyError):
 
 class SampleTableFileException(PeppyError):
     """Error type for invalid sample annotations file."""
-
     pass
 
 
