@@ -970,7 +970,6 @@ class Project(MutableMapping):
                 "amendment activation isn't supported on a project not "
                 "created from a config file"
             )
-        prev = [(k, v) for k, v in self.items() if not k.startswith("_")]
         conf_file = self[CONFIG_FILE_KEY]
         self.__init__(cfg=conf_file, amendments=amendments)
         for k, v in prev:
@@ -979,7 +978,6 @@ class Project(MutableMapping):
             if k not in self or (self.is_null(k) and v is not None):
                 _LOGGER.debug("Restoring {}: {}".format(k, v))
                 self[k] = v
-        self[ACTIVE_AMENDMENTS_KEY] = amendments
         return self
 
     def deactivate_amendments(self):
