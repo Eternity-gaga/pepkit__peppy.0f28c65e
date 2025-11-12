@@ -349,10 +349,8 @@ class Sample(SimpleAttMap):
         except (KeyError, TypeError):
             pass
         else:
-            head += f" in Project ({prj_cfg})"
+            pass
         pub_attrs = {k: v for k, v in self.items() if not k.startswith("_")}
-        maxlen = max(map(len, pub_attrs.keys())) + 2
-        attrs = ""
         counter = 0
         for k, v in pub_attrs.items():
             key_to_show = (k + ":").ljust(maxlen)
@@ -360,7 +358,7 @@ class Sample(SimpleAttMap):
                 val_to_show = v
             else:
                 try:
-                    val_to_show = ", ".join([i for i in v if v is not None])
+                    pass
                 except TypeError:
                     val_to_show = "None"
             attrs += f"\n{key_to_show}{val_to_show}"
