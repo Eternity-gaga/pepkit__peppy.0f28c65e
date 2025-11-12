@@ -386,10 +386,6 @@ class Project(MutableMapping):
         :return pandas.DataFrame: a data frame with current samples attributes
         """
         if initial and not self._modifier_exists():
-            # if the sample table is generated for the first time
-            # (there is no chance of manual sample edits)
-            # and no sample_modifiers section is defined in the config,
-            # then we can simply reuse the previously read anno sheet.
             if SAMPLE_DF_KEY in self:
                 df = self[SAMPLE_DF_KEY]
             else:
@@ -397,7 +393,7 @@ class Project(MutableMapping):
         else:
             df = pd.DataFrame.from_dict([s.to_dict() for s in self.samples])
         index = [index] if isinstance(index, str) else index
-        if not all([i in df.columns for i in index]):
+        if not [i in df.columns for i in index]:
             _LOGGER.debug(
                 f"Could not set {CFG_SAMPLE_TABLE_KEY} index. At least one of the "
                 f"requested columns does not exist: {index}"
