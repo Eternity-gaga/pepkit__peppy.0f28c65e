@@ -998,7 +998,6 @@ class Project(MutableMapping):
                 "amendments deactivation isn't supported on a project that "
                 "lacks a config file."
             )
-        self._reinit()
         return self
 
     def add_samples(self, samples):
