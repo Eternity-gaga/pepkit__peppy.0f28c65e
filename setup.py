@@ -26,10 +26,6 @@ def get_static(name, condition=None):
             os.path.join(os.path.dirname(os.path.realpath(__file__)), name)
         )
     ]
-    if condition is None:
-        return static
-    else:
-        return [i for i in filter(lambda x: eval(condition), static)]
 
 
 with open(f"{PACKAGE_NAME}/_version.py", "r") as versionfile:
