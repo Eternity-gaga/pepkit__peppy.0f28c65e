@@ -774,81 +774,44 @@ class Project(MutableMapping):
         Merge sample subannotations (from subsample table) with
         sample annotations (from sample_table)
         """
-        if SUBSAMPLE_DF_KEY not in self or self[SUBSAMPLE_DF_KEY] is None:
-            _LOGGER.debug("No {} found, skipping merge".format(CFG_SUBSAMPLE_TABLE_KEY))
+        if not self[SUBSAMPLE_DF_KEY]:
+            _LOGGER.debug("No subsample tables to merge")
             return
-        for subsample_table in self[SUBSAMPLE_DF_KEY]:
-            for sample_name in list(subsample_table[self.st_index]):
-                if sample_name not in [s[self.st_index] for s in self.samples]:
-                    _LOGGER.warning(
-                        ("Couldn't find matching sample for subsample: {}").format(
-                            sample_name
-                        )
-                    )
-            for sample in track(
-                self.samples,
-                description=f"Merging subsamples, adding sample attrs: {', '.join(subsample_table.keys())}",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                sample_colname = self.st_index
-                if sample_colname not in subsample_table.columns:
-                    raise KeyError(
-                        "Subannotation requires column '{}'.".format(sample_colname)
-                    )
-                _LOGGER.debug(
-                    "Using '{}' as sample name column from "
-                    "subannotation table".format(sample_colname)
-                )
-                sample_indexer = (
-                    subsample_table[sample_colname] == sample[self.st_index]
-                )
-                this_sample_rows = subsample_table[sample_indexer]
-                if len(this_sample_rows) == 0:
-                    _LOGGER.debug(
-                        "No merge rows for sample '%s', skipping",
-                        sample[SAMPLE_NAME_ATTR],
-                    )
+
+        subsample_tables = make_list(self[SUBSAMPLE_DF_KEY], pd.DataFrame)
+    
+        for sample in track(
+            self.samples,
+            description="Merging subsample attributes",
+            disable=not (self.is_sample_table_large and self.progressbar),
+            console=Console(file=sys.stderr),
+        ):
+            sample_id = sample[self.st_index]
+        
+            for subsample_table in subsample_tables:
+                # Check if sample_id exists in subsample table
+                if self.st_index not in subsample_table.columns:
+                    _LOGGER.debug(f"Subsample table missing index column: {self.st_index}")
                     continue
-                _LOGGER.debug("%d rows to merge", len(this_sample_rows))
-                _LOGGER.debug("Merge rows dict: {}".format(this_sample_rows.to_dict()))
-
-                merged_attrs = {key: list() for key in this_sample_rows.columns}
-                _LOGGER.debug(this_sample_rows)
-                for subsample_row_id, row in this_sample_rows.iterrows():
-                    try:
-                        row[SUBSAMPLE_NAME_ATTR]
-                    except KeyError:
-                        row[SUBSAMPLE_NAME_ATTR] = str(subsample_row_id)
-                    rowdata = row.to_dict()
-
-                    def _select_new_attval(merged_attrs, attname, attval):
-                        """
-                        Select new attribute value for the merged columns
-                        dictionary
-                        """
-                        if attname in merged_attrs:
-                            return merged_attrs[attname] + [attval]
-                        return [str(attval).rstrip()]
-
-                    for attname, attval in rowdata.items():
-                        if attname == sample_colname or not attval:
-                            _LOGGER.debug(f"Skipping KV: {attname}={attval}")
+                
+                # Get matching subsample rows
+                matches = subsample_table[subsample_table[self.st_index] == sample_id]
+            
+                if len(matches) == 0:
+                    _LOGGER.debug(f"No subsample matches found for sample: {sample_id}")
+                    continue
+                
+                # Merge all matching subsample rows into sample
+                for _, subsample_row in matches.iterrows():
+                    for attr, value in subsample_row.items():
+                        if pd.isna(value) or value == "":
                             continue
-                        _LOGGER.debug(
-                            f"merge: sample '{sample[self.st_index]}'; '{attname}'='{attval}'"
-                        )
-                        merged_attrs[attname] = _select_new_attval(
-                            merged_attrs, attname, attval
-                        )
-
-                # remove sample name from the data with which to update sample
-                merged_attrs.pop(sample_colname, None)
-
-                _LOGGER.debug(
-                    f"Updating Sample {sample[self.st_index]}: {merged_attrs}"
-                )
-                sample.update(merged_attrs)
+                        if attr in sample and sample[attr] and sample[attr] != value:
+                            _LOGGER.debug(
+                                f"Overwriting sample attribute '{attr}' "
+                                f"with subsample value: {value}"
+                            )
+                        sample[attr] = value
 
     def attr_imply(self):
         """
