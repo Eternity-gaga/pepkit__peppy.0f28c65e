@@ -625,22 +625,6 @@ class Project(MutableMapping):
         """
         Copy attribute values for all samples to a new one
         """
-        if self._modifier_exists(DUPLICATED_KEY):
-            synonyms = self[CONFIG_KEY][SAMPLE_MODS_KEY][DUPLICATED_KEY]
-            _LOGGER.debug(f"Applying synonyms: {synonyms}")
-            for sample in track(
-                self.samples,
-                description="Applying synonymous sample attributes",
-                disable=not (self.is_sample_table_large and self.progressbar),
-                console=Console(file=sys.stderr),
-            ):
-                for attr, new in synonyms.items():
-                    if attr in sample:
-                        sample[new] = sample[attr]
-                    else:
-                        _LOGGER.warning(
-                            f"The sample attribute to duplicate not found: {attr}"
-                        )
 
     def _assert_samples_have_names(self):
         """
