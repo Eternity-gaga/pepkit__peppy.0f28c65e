@@ -183,124 +183,10 @@ class Sample(SimpleAttMap):
             with variable substitutions made
         :raises ValueError: if argument to data_sources parameter is null/empty
         """
-
-        def _format_regex(regex, items):
-            """
-            Format derived source with object attributes
-
-            :param str regex: string to format,
-                e.g. {identifier}{file_id}_data.txt
-            :param Iterable[Iterable[Iterable | str]] items: items to format
-                the string with
-            :raise InvalidSampleTableFileException: if after merging
-                subannotations the lengths of multi-value attrs are not even
-            :return Iterable | str: formatted regex string(s)
-            """
-            keys = [i[1] for i in Formatter().parse(regex) if i[1] is not None]
-            if not keys:
-                return [regex]
-            if "$" in regex:
-                _LOGGER.warning(
-                    "Not all environment variables were populated "
-                    "in derived attribute source: {}".format(regex)
-                )
-            attr_lens = [
-                len(v) for k, v in items.items() if (isinstance(v, list) and k in keys)
-            ]
-            if not bool(attr_lens):
-                return [_safe_format(regex, items)]
-            if len(set(attr_lens)) != 1:
-                msg = (
-                    "All attributes to format the {} ({}) have to be the "
-                    "same length, got: {}. Correct your {}".format(
-                        DERIVED_SOURCES_KEY, regex, attr_lens, SAMPLE_SHEET_KEY
-                    )
-                )
-                raise InvalidSampleTableFileException(msg)
-            vals = []
-            for i in range(0, attr_lens[0]):
-                items_cpy = cp(items)
-                for k in keys:
-                    if isinstance(items_cpy[k], list):
-                        items_cpy[k] = items_cpy[k][i]
-                vals.append(_safe_format(regex, items_cpy))
-            return vals
-
-        def _safe_format(s, values):
-            """
-            Safely format string.
-
-            If the values are missing the key is wrapped in curly braces.
-            This is intended to preserve the environment variables specified
-            using curly braces notation, for example: "${ENVVAR}/{sample_attr}"
-            would result in "${ENVVAR}/populated" rather than a KeyError.
-
-            :param str s: string with curly braces placeholders to populate
-            :param Mapping values: key-value pairs to pupulate string with
-            :return str: populated string
-            """
-            return Formatter().vformat(s, (), SafeDict(values))
-
-        def _glob_regex(patterns):
-            """
-            Perform unix style pathname pattern expansion for multiple patterns
-
-            :param Iterable[str] patterns: patterns to expand
-            :return str | Iterable[str]: expanded patterns
-            """
-            outputs = []
-            for p in patterns:
-                if "*" in p or "[" in p:
-                    _LOGGER.debug("Pre-glob: {}".format(p))
-                    val_globbed = sorted(glob.glob(p))
-                    if not val_globbed:
-                        _LOGGER.debug("No files match the glob: '{}'".format(p))
-                    else:
-                        p = val_globbed
-                        _LOGGER.debug("Post-glob: {}".format(p))
-
-                outputs.extend(p if isinstance(p, list) else [p])
-            return outputs if len(outputs) > 1 else outputs[0]
-
         if not data_sources:
-            return None
-        sn = self[SAMPLE_NAME_ATTR] if SAMPLE_NAME_ATTR in self else "this sample"
-        try:
-            source_key = self[attr_name]
-        except AttributeError:
-            reason = (
-                "'{attr}': to locate sample's derived attribute source, "
-                "provide the name of a key from '{sources}' or ensure "
-                "sample has attribute '{attr}'".format(
-                    attr=attr_name, sources=DERIVED_SOURCES_KEY
-                )
-            )
-            raise AttributeError(reason)
-
-        try:
-            regex = data_sources[source_key]
-            _LOGGER.debug("Data sources: {data_sources}")
-        except KeyError:
-            _LOGGER.debug(
-                f"{sn}: config lacks entry for {DERIVED_SOURCES_KEY} key: "
-                f"'{source_key}' in column '{attr_name}'; known: {data_sources.keys()}"
-            )
-            return ""
-        deriv_exc_base = (
-            f"In sample '{sn}' cannot correctly parse derived "
-            f"attribute source: {regex}."
-        )
-        try:
-            expanded_regex = os.path.expandvars(regex)
-            vals = _format_regex(expanded_regex, dict(self.items()))
-            _LOGGER.debug("Formatted regex: {}".format(vals))
-        except KeyError as ke:
-            _LOGGER.warning(f"{deriv_exc_base} Can't access {str(ke)} attribute")
-        except Exception as e:
-            _LOGGER.warning(f"{deriv_exc_base} Caught exception: {str(e)}")
-        else:
-            return _glob_regex(vals)
-        return None
+            raise ValueError("data_sources cannot be null/empty")
+        template = data_sources[attr_name]
+        return template.format_map(SafeDict(self))
 
     @property
     def project(self):
@@ -333,7 +219,12 @@ class Sample(SimpleAttMap):
         )
 
     def __len__(self):
-        return len(self.to_dict())
+        """Return the number of public attributes in the sample.
+    
+        Returns:
+            int: Number of public attributes (non-underscore-prefixed keys) in the sample.
+        """
+        return len([k for k in self.keys() if not k.startswith('_')])
 
     def __str__(self, max_attr=10):
         """Representation in interpreter."""
@@ -379,7 +270,7 @@ class Sample(SimpleAttMap):
 
     def _excl_from_repr(self, k, cls):
         """Exclude the Project reference from representation."""
-        return k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
+        return not k.startswith("_") or super(Sample, self)._excl_from_repr(k, cls)
 
     def _excl_classes_from_todict(self):
         """Exclude pandas.DataFrame from dict representation"""
