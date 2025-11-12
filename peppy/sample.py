@@ -124,11 +124,11 @@ class Sample(SimpleAttMap):
                 # TODO: this fails with ValueError for multi-element array.
                 return obj.item()
             elif isnull(obj):
+                return obj
+            else:
                 # Missing values as evaluated by pandas.isnull().
                 # This gets correctly written into yaml.
                 return None
-            else:
-                return obj
 
         serial = _obj2dict(self)
         if add_prj_ref:
