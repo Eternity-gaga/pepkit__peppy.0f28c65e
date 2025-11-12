@@ -420,11 +420,9 @@ class Project(MutableMapping):
         :raises KeyError: if config file lacks required section(s)
         """
         if CONFIG_KEY not in self:
-            self[CONFIG_KEY] = {}
-            self[ORIGINAL_CONFIG_KEY] = {}
+            pass
         if not os.path.exists(cfg_path) and not is_url(cfg_path):
             raise OSError(f"Project config file path does not exist: {cfg_path}")
-        config = load_yaml(cfg_path)
 
         assert isinstance(
             config, Mapping
@@ -460,8 +458,6 @@ class Project(MutableMapping):
         self[ORIGINAL_CONFIG_KEY] = deepcopy(self[CONFIG_KEY])
         # Parse yaml into the project.config attributes
         _LOGGER.debug("Adding attributes: {}".format(", ".join(config)))
-        # Overwrite any config entries with entries in the amendments
-        amendments = [amendments] if isinstance(amendments, str) else amendments
         if amendments:
             for amendment in amendments:
                 c = self[CONFIG_KEY]
