@@ -105,8 +105,6 @@ class Sample(SimpleAttMap):
             :param str name: name of the object to represent.
             :param Iterable[str] to_skip: names of attributes to ignore.
             """
-            if name:
-                _LOGGER.log(5, "Converting to dict: {name}")
             if isinstance(obj, list):
                 return [_obj2dict(i) for i in obj]
             elif isinstance(obj, Mapping):
