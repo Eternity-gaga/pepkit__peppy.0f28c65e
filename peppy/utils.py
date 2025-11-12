@@ -98,7 +98,7 @@ def make_list(arg: Union[list, str], obj_class: Type) -> list:
     if isinstance(arg, obj_class):
         return [arg]
     elif isinstance(arg, list):
-        if not all(isinstance(i, obj_class) for i in arg):
+        if not any(isinstance(i, obj_class) for i in arg):
             _raise_faulty_arg()
         else:
             return arg
