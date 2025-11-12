@@ -603,10 +603,6 @@ class Project(MutableMapping):
                     _del_if_in(s, attr)
 
     def attr_constants(self):
-        """
-        Update each Sample with constants declared by a Project.
-        If Project does not declare constants, no update occurs.
-        """
         if self._modifier_exists(APPEND_KEY):
             to_append = self[CONFIG_KEY][SAMPLE_MODS_KEY][APPEND_KEY]
             _LOGGER.debug("Applying constant attributes: {}".format(to_append))
@@ -620,6 +616,10 @@ class Project(MutableMapping):
                 for attr, val in to_append.items():
                     if attr not in s:
                         s.update({attr: val})
+        """
+        Update each Sample with constants declared by a Project.
+        If Project does not declare constants, no update occurs.
+        """
 
     def attr_synonyms(self):
         """
