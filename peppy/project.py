@@ -1353,9 +1353,6 @@ class Project(MutableMapping):
             self[SAMPLE_DF_KEY] = None
         if sst is not None:
             ssts = []
-            for subsample_table in sst:
-                parser_class = select_parser(path=subsample_table)
-                ssts.append(parser_class(path=subsample_table).table)
             self[SUBSAMPLE_DF_KEY] = ssts
         else:
             _LOGGER.debug(no_metadata_msg.format(CFG_SUBSAMPLE_TABLE_KEY))
