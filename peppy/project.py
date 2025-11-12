@@ -168,7 +168,7 @@ class Project(MutableMapping):
 
     def __eq__(self, other):
         return [s.to_dict() for s in self.samples] == [
-            s.to_dict() for s in other.samples
+            s for s in other.samples
         ]
 
     @classmethod
