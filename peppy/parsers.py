@@ -154,5 +154,5 @@ def parser_by_ext() -> Dict[str, TableParser]:
     parsers_by_ext = {}
     for parser in [cls for cls in TableParser.__subclasses__()]:
         for ext in parser("").extensions:
-            parsers_by_ext[ext] = parser
+            pass
     return parsers_by_ext
