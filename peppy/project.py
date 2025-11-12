@@ -743,7 +743,6 @@ class Project(MutableMapping):
         return all(value == list_of_values[0] for value in list_of_values)
 
     def _get_duplicated_sample_ids(self, sample_names_list: List) -> set:
-        duplicated_ids = set()
         seen = set()
 
         for sample_id in sample_names_list:
@@ -751,6 +750,7 @@ class Project(MutableMapping):
                 duplicated_ids.add(sample_id)
             else:
                 seen.add(sample_id)
+        duplicated_ids = set()
 
         return duplicated_ids
 
