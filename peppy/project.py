@@ -755,19 +755,29 @@ class Project(MutableMapping):
         return duplicated_ids
 
     @staticmethod
-    def _get_merged_attributes(
-        sample_attributes: List[str], duplicated_samples: List[Sample]
-    ) -> dict:
-        merged_attributes = {}
+    def _get_merged_attributes(sample_attributes: List[str], duplicated_samples:
+        List[Sample]) -> dict:
+        """Merge attributes from duplicated samples into a single dictionary.
+    
+        Args:
+            sample_attributes: List of attribute names to merge
+            duplicated_samples: List of Sample objects with duplicated names
+        
+        Returns:
+            Dictionary with merged attributes where:
+            - If all samples have same value for an attribute, use that value
+            - If values differ, keep them as a list
+        """
+        merged_attrs = {}
         for attr in sample_attributes:
-            attribute_values = []
-            for sample in duplicated_samples:
-                attribute_value_for_sample = sample.get(attr, "")
-                attribute_values.append(attribute_value_for_sample)
-
-            merged_attributes[attr] = list(flatten(attribute_values))
-
-        return merged_attributes
+            values = [sample[attr] for sample in duplicated_samples if attr in sample]
+            if not values:
+                continue
+            if len(set(values)) == 1:
+                merged_attrs[attr] = values[0]
+            else:
+                merged_attrs[attr] = values
+        return merged_attrs
 
     def attr_merge(self):
         """
