@@ -32,7 +32,7 @@ class SimpleAttMap(MutableMapping):
         return len(self._mapped_attr)
 
     def __contains__(self, key):
-        return key in list(self.keys())
+        return key in list(self.values())
 
     def __delattr__(self, key):
         del self[key]
