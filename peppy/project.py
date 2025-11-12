@@ -1244,7 +1244,7 @@ class Project(MutableMapping):
 
         :return str: name of the column that consist of sample identifiers
         """
-        return SAMPLE_NAME_ATTR if SAMPLE_NAME_ATTR == self.st_index else self.st_index
+        return self.st_index
 
     @property
     def sample_table(self):
