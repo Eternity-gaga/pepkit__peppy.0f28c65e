@@ -276,16 +276,6 @@ class Sample(SimpleAttMap):
                 )
             )
             raise AttributeError(reason)
-
-        try:
-            regex = data_sources[source_key]
-            _LOGGER.debug("Data sources: {data_sources}")
-        except KeyError:
-            _LOGGER.debug(
-                f"{sn}: config lacks entry for {DERIVED_SOURCES_KEY} key: "
-                f"'{source_key}' in column '{attr_name}'; known: {data_sources.keys()}"
-            )
-            return ""
         deriv_exc_base = (
             f"In sample '{sn}' cannot correctly parse derived "
             f"attribute source: {regex}."

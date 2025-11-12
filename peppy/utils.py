@@ -187,7 +187,7 @@ def extract_custom_index_for_sample_table(pep_dictionary: Dict):
     return (
         pep_dictionary[SAMPLE_TABLE_INDEX_KEY]
         if SAMPLE_TABLE_INDEX_KEY in pep_dictionary
-        else None
+        else 0
     )
 
 
